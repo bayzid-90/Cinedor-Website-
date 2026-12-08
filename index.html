@@ -25,9 +25,15 @@
     <a href="#/" data-tab="home">Home</a>
     <a href="#/movies" data-tab="movies">Movies</a>
     <a href="#/series" data-tab="series">Series</a>
+    <a href="#/kdrama" data-tab="kdrama">K-Drama</a>
+    <a href="#/cdrama" data-tab="cdrama">C-Drama</a>
     <a href="#/anime" data-tab="anime">Anime</a>
     <a href="#/live" data-tab="live">Live TV</a>
+    <a href="#/shorts" data-tab="shorts">Shorts</a>
+    <a href="#/music" data-tab="music">Music</a>
+    <a href="#/explore" data-tab="explore">Explore</a>
     <a href="#/mylist" data-tab="mylist">My List</a>
+    <a href="#/me" data-tab="me">Me</a>
   </nav>
   <form class="search" id="searchForm" role="search">
     <svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -43,12 +49,26 @@
     <div class="player-bar">
       <button class="pbtn" id="pClose" aria-label="Close player">✕</button>
       <div class="ptitle" id="pTitle"></div>
+      <select id="pSub" class="psel" aria-label="Subtitles" hidden></select>
+      <select id="pSpeed" class="psel" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <select id="pQuality" class="psel" aria-label="Quality"></select>
+      <button class="pbtn" id="pPip" aria-label="Picture in picture">⧉</button>
       <button class="pbtn" id="pDl" aria-label="Download">⬇</button>
     </div>
     <video id="video" controls playsinline preload="auto"></video>
     <div class="pmsg" id="pMsg" hidden></div>
   </div>
+</div>
+
+<div class="mbar" id="mbar" hidden>
+  <div class="mprog"><i id="mBar"></i></div>
+  <img id="mCover" alt="" referrerpolicy="no-referrer" src="/assets/logo.png">
+  <div class="mtxt"><b id="mTitle"></b><small id="mArtist"></small></div>
+  <button class="pbtn" id="mPrev" aria-label="Previous">⏮</button>
+  <button class="pbtn" id="mPlay" aria-label="Play or pause">⏸</button>
+  <button class="pbtn" id="mNext" aria-label="Next">⏭</button>
+  <button class="pbtn" id="mClose" aria-label="Close">✕</button>
+  <audio id="audio" preload="none"></audio>
 </div>
 
 <footer class="foot">
