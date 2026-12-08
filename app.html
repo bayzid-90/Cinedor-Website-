@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cinedor — Movies, Series &amp; Live Sports</title>
+<meta name="description" content="Download Cinedor for Android: movies, TV series, anime, dramas and live sports in HD with subtitles, dubbed audio and offline downloads.">
+<meta name="theme-color" content="#12060c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cinedor — Movies, Series & Live Sports">
+<meta property="og:description" content="Stream in HD, download to watch offline, subtitles in any language. Free for Android.">
+<meta property="og:image" content="/assets/logo.png">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script>
+  // Phones, tablets and low-power devices get the light version of the glass so scrolling stays smooth.
+  (function () {
+    var n = navigator, m = window.matchMedia;
+    var lite = m("(pointer: coarse)").matches || (n.deviceMemory && n.deviceMemory <= 4) ||
+      (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || m("(prefers-reduced-motion: reduce)").matches;
+    if (lite) document.documentElement.classList.add("lite");
+  })();
+</script>
+</head>
+<body>
+
+<!-- Icons + liquid refraction filter -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>
+      <feGaussianBlur in="n" stdDeviation="2" result="nb"/>
+      <feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9ZM8 20h8M9 2.5l3 2.5 3-2.5"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M7 10v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-7H7Zm0-1a5 5 0 0 1 10 0H7Zm2-4L8 3.5M15 5l1-1.5M4.5 10.5v5M19.5 10.5v5M10 18v3M14 18v3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></symbol>
+    <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12" y="11.5" width="6.5" height="5" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4 2-15ZM9 13l9-6.5"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z"/></symbol>
+  </defs>
+</svg>
+
+<!-- Living background the glass refracts -->
+<div class="bg" aria-hidden="true">
+  <canvas class="bg-canvas" id="bgCanvas"></canvas>
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  <div class="bg-grain"></div>
+</div>
+
+<!-- Floating glass nav -->
+<header class="nav-wrap">
+  <nav class="nav glass" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Cinedor home">
+      <img src="/assets/logo.png" alt="" width="34" height="34">
+      <span class="wordmark">CINE<b>DOR</b></span>
+    </a>
+    <div class="nav-links">
+      <a href="#trending" data-i18n="nav_trending">Trending</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="#donate" data-i18n="nav_donate">Donate</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </div>
+    <button class="lang glass-chip" id="lang" type="button" aria-label="Change language"><span data-l="en">EN</span><span data-l="bn">বাং</span></button>
+    <a class="btn-glass red nav-dl" href="#get" data-download><svg class="ic"><use href="#i-download"/></svg><span data-i18n="nav_download">Download</span></a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="get">
+    <div class="hero-card glass liquid">
+      <div class="app-icon">
+        <span class="ring"></span>
+        <img src="/assets/logo.png" alt="Cinedor" width="96" height="96">
+      </div>
+      <span class="chip glass-chip"><span class="live"></span><span data-i18n="pill">Free for Android</span> · <b data-version>v1.0</b></span>
+      <h1><span data-i18n="h1a">Movies, series &amp; sports.</span><br><span class="shine" data-i18n="h1c">Beautifully in one app.</span></h1>
+      <p class="lead" data-i18n="lead">Stream Hollywood, Bollywood, বাংলা, K-dramas, anime and live sports in HD — with subtitles in any language and downloads you can watch offline.</p>
+      <div class="hero-cta">
+        <a class="btn-glass red big" href="https://github.com/bayzid-90/Cinedor/releases/latest/download/Cinedor.apk" data-download>
+          <svg class="ic"><use href="#i-android"/></svg>
+          <span><small data-i18n="get_on">Download for</small><b>Android</b></span>
+        </a>
+        <a class="btn-glass big ghost" href="#install"><svg class="ic"><use href="#i-help"/></svg><span><small data-i18n="how_s">1-minute guide</small><b data-i18n="how_b">How to install</b></span></a>
+      </div>
+      <div class="hero-meta">
+        <span><svg class="ic"><use href="#i-shield"/></svg><span data-i18n="safe">Official &amp; safe</span></span>
+        <span class="dot-sep"></span>
+        <span data-size>Android 7.0+</span>
+        <span class="dot-sep hide-sm"></span>
+        <span class="hide-sm qr-hint"><span class="qr" id="qr"></span><span data-i18n="qr_s">Scan on your phone</span></span>
+      </div>
+    </div>
+
+    <!-- Cover-flow of real posters floating under glass -->
+    <div class="flow" id="flow" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section class="stats-wrap">
+    <ul class="stats glass">
+      <li><b>4K</b><span data-i18n="st1">Ultra HD</span></li>
+      <li><b>20+</b><span data-i18n="st2">Languages</span></li>
+      <li><b>100+</b><span data-i18n="st3">Subtitles</span></li>
+      <li><b>0৳</b><span data-i18n="st4">Free</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== TRENDING ===== -->
+  <section class="section" id="trending">
+    <div class="sec-head">
+      <span class="eyebrow glass-chip" data-i18n="tr_k">This week</span>
+      <h2 data-i18n="tr_h">Top 10 on Cinedor</h2>
+    </div>
+    <div class="shelf glass">
+      <button type="button" class="arrow glass-chip left" data-scroll="-1" aria-label="Scroll left"><svg class="ic flip"><use href="#i-chev"/></svg></button>
+      <div class="rail" id="rail"></div>
+      <button type="button" class="arrow glass-chip right" data-scroll="1" aria-label="Scroll right"><svg class="ic"><use href="#i-chev"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="section" id="features">
+    <div class="sec-head">
+      <span class="eyebrow glass-chip" data-i18n="fe_k">Why Cinedor</span>
+      <h2 data-i18n="fe_h">Everything you need to enjoy watching</h2>
+    </div>
+    <div class="features">
+      <article class="feat glass wide">
+        <span class="bubble"><svg class="ic"><use href="#i-bolt"/></svg></span>
+        <h3 data-i18n="b1t">A player that just works</h3>
+        <p data-i18n="b1p">Up to 4K, auto quality on slow internet, resume where you stopped, zoom to fill and one-line subtitles.</p>
+        <div class="player glass-inner" aria-hidden="true">
+          <div class="player-screen" data-backdrop>
+            <span class="pl-q glass-chip">1080p</span>
+            <span class="pl-play glass-chip"><svg class="ic"><use href="#i-play"/></svg></span>
+            <span class="pl-sub" data-i18n="b1sub">I'll be there before sunrise.</span>
+          </div>
+          <div class="pl-bar"><i></i></div>
+        </div>
+      </article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-globe"/></svg></span><h3 data-i18n="b2t">Every language</h3><p data-i18n="b2p">Browse by language — বাংলা, Hindi, English, Korean and more.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-cc"/></svg></span><h3 data-i18n="b3t">Subtitles &amp; dubs</h3><p data-i18n="b3p">Subtitles in any language with AI translate, plus dubbed audio.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-offline"/></svg></span><h3 data-i18n="b4t">Offline downloads</h3><p data-i18n="b4p">Fast downloads in the quality you choose. No data needed later.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-trophy"/></svg></span><h3 data-i18n="b5t">Live sports</h3><p data-i18n="b5p">Follow live matches and get a ping when the game starts.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-pip"/></svg></span><h3 data-i18n="b6t">Picture-in-picture</h3><p data-i18n="b6p">Keep watching in a small window while you chat.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-bell"/></svg></span><h3 data-i18n="b7t">Never miss a release</h3><p data-i18n="b7p">Notifications with posters for new movies and episodes.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-heart"/></svg></span><h3 data-i18n="b8t">My List &amp; resume</h3><p data-i18n="b8p">Save titles for later and continue every show right where you left off.</p></article>
+      <article class="feat glass"><span class="bubble"><svg class="ic"><use href="#i-crown"/></svg></span><h3 data-i18n="b9t">Premium, no ads</h3><p data-i18n="b9p">Free to watch. Go Premium with a code to remove every ad.</p></article>
+    </div>
+  </section>
+
+  <!-- ===== INSTALL ===== -->
+  <section class="section" id="install">
+    <div class="sec-head">
+      <span class="eyebrow glass-chip" data-i18n="in_k">Takes 1 minute</span>
+      <h2 data-i18n="in_h">How to install</h2>
+      <p data-i18n="in_p">Cinedor is installed from this website, not the Play Store.</p>
+    </div>
+    <ol class="steps">
+      <li class="glass"><span class="step-n">1</span><div><h3 data-i18n="s1t">Download</h3><p data-i18n="s1p">Tap the Download button. The APK file is small and safe.</p></div></li>
+      <li class="glass"><span class="step-n">2</span><div><h3 data-i18n="s2t">Allow install</h3><p data-i18n="s2p">Open the file. If asked, tap Settings → turn on “Allow from this source”.</p></div></li>
+      <li class="glass"><span class="step-n">3</span><div><h3 data-i18n="s3t">Enjoy</h3><p data-i18n="s3p">Tap Install, then Open. New versions update right inside the app.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- ===== DONATE ===== -->
+  <section class="section" id="donate">
+    <div class="sec-head">
+      <span class="eyebrow glass-chip" data-i18n="dn_k">Support Cinedor</span>
+      <h2 data-i18n="dn_h">Help keep Cinedor free</h2>
+      <p data-i18n="dn_p">Cinedor is free for everyone and made by one small team. Your donation, even ৳20, goes straight back into the app.</p>
+    </div>
+
+    <div class="why" aria-label="Where your donation goes">
+      <article class="glass why-card"><span class="why-ic"><svg class="ic"><use href="#i-bolt"/></svg></span><h3 data-i18n="w1t">Fast servers</h3><p data-i18n="w1p">Servers, storage and CDN cost money every month. They keep videos loading fast with less buffering.</p></article>
+      <article class="glass why-card"><span class="why-ic"><svg class="ic"><use href="#i-film"/></svg></span><h3 data-i18n="w2t">New titles every week</h3><p data-i18n="w2p">Finding, checking and adding new movies, K-Drama and anime takes time and money.</p></article>
+      <article class="glass why-card"><span class="why-ic"><svg class="ic"><use href="#i-spark"/></svg></span><h3 data-i18n="w3t">New features</h3><p data-i18n="w3p">Cinedor AI, a better player, subtitles, downloads and more, built and tested all year.</p></article>
+      <article class="glass why-card"><span class="why-ic"><svg class="ic"><use href="#i-shield"/></svg></span><h3 data-i18n="w4t">Fewer ads, safe app</h3><p data-i18n="w4p">Donations help us keep ads low, protect your privacy and never sell your data.</p></article>
+    </div>
+
+    <div class="donate glass">
+      <h3 class="don-title" data-i18n="dn_t">Donate in 3 easy steps</h3>
+      <div class="don-amounts" role="group" aria-label="Amount">
+        <button type="button" data-amt="20">৳20</button>
+        <button type="button" data-amt="50" class="on">৳50</button>
+        <button type="button" data-amt="100">৳100</button>
+        <button type="button" data-amt="200">৳200</button>
+        <button type="button" data-amt="500">৳500</button>
+      </div>
+      <p class="don-cap"><span data-i18n="dn_any">Any amount helps. You choose.</span> <b class="don-pick">৳50</b></p>
+      <div class="don-tabs" role="tablist">
+        <button type="button" class="on" data-don="qr" role="tab" data-i18n="dn_t1">Scan QR</button>
+        <button type="button" data-don="num" role="tab" data-i18n="dn_t2">bKash / Nagad</button>
+      </div>
+      <div class="don-pane" data-pane="qr">
+        <div class="don-qr"><img src="/assets/bkash-qr.jpg" alt="bKash Bangla QR for donations" width="430" height="430" loading="lazy"></div>
+        <p class="don-cap" data-i18n="dn_cap">1. Open bKash or any bank app  ·  2. Scan this QR  ·  3. Send Money. Done!</p>
+      </div>
+      <div class="don-pane" data-pane="num" hidden>
+        <div class="don-row"><b class="pill bk">bKash</b><span class="don-num">01334285227</span><button type="button" class="don-copy" data-copy="01334285227" data-i18n="dn_copy">Copy</button></div>
+        <div class="don-row"><b class="pill ng">Nagad</b><span class="don-num">01334285227</span><button type="button" class="don-copy" data-copy="01334285227" data-i18n="dn_copy">Copy</button></div>
+        <p class="don-cap" data-i18n="dn_note">1. Copy the number  ·  2. Open bKash or Nagad  ·  3. Choose “Send Money”. Done!</p>
+      </div>
+      <p class="don-thanks"><svg class="ic"><use href="#i-heart"/></svg><span data-i18n="dn_thx">Thank you! Can’t donate? Sharing Cinedor with a friend helps just as much.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section" id="faq">
+    <div class="sec-head">
+      <span class="eyebrow glass-chip" data-i18n="fq_k">Questions</span>
+      <h2 data-i18n="fq_h">Frequently asked</h2>
+    </div>
+    <div class="faq">
+      <details class="glass"><summary><span data-i18n="q1">Is Cinedor free?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a1">Yes, you can watch for free. An optional Premium removes ads.</p></details>
+      <details class="glass"><summary><span data-i18n="q2">Is it safe to install?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a2">Download Cinedor only from this website. The app checks that it is the official copy and updates itself securely.</p></details>
+      <details class="glass"><summary><span data-i18n="q3">Which devices are supported?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a3">Android phones and tablets with Android 7.0 or newer. iPhone is not supported yet.</p></details>
+      <details class="glass"><summary><span data-i18n="q4">Android says “blocked” — what now?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a4">That is normal for apps outside the Play Store. Tap Settings, allow installs from your browser, then go back and tap Install.</p></details>
+      <details class="glass"><summary><span data-i18n="q5">How do I update?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a5">When a new version is out, Cinedor shows an Update window. Tap Update now — your downloads and My List stay.</p></details>
+      <details class="glass"><summary><span data-i18n="q6">How do I report a problem?</span><i class="plus"><svg class="ic"><use href="#i-plus"/></svg></i></summary><p data-i18n="a6">Open Cinedor → Me → Feedback. We reply there and tell you when it is fixed.</p></details>
+    </div>
+  </section>
+
+  <!-- ===== FINAL ===== -->
+  <section class="section final-wrap">
+    <div class="final glass">
+      <div class="app-icon sm"><span class="ring"></span><img src="/assets/logo.png" alt="" width="72" height="72"></div>
+      <h2 data-i18n="fn_h">Ready to start watching?</h2>
+      <p data-i18n="fn_p">Free, fast and updated every week.</p>
+      <a class="btn-glass red big" href="https://github.com/bayzid-90/Cinedor/releases/latest/download/Cinedor.apk" data-download>
+        <svg class="ic"><use href="#i-download"/></svg>
+        <span><small data-version-long>Latest version</small><b data-i18n="fn_b">Download APK</b></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="brand" href="#top"><img src="/assets/logo.png" alt="" width="28" height="28"><span class="wordmark">CINE<b>DOR</b></span></a>
+  <div class="social" data-social></div>
+  <p data-i18n="legal">Cinedor does not host any files. Titles and posters belong to their owners.</p>
+  <p>© <span data-year></span> Cinedor</p>
+</footer>
+
+<!-- iOS-style floating glass tab bar (phones) -->
+<nav class="tabbar glass" aria-label="Quick links">
+  <a href="#top"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="tb_home">Home</span></a>
+  <a href="#trending"><svg class="ic"><use href="#i-spark"/></svg><span data-i18n="nav_trending">Trending</span></a>
+  <a href="#features"><svg class="ic"><use href="#i-list"/></svg><span data-i18n="nav_features">Features</span></a>
+  <a href="#faq"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="nav_faq">FAQ</span></a>
+  <a class="tab-dl" href="https://github.com/bayzid-90/Cinedor/releases/latest/download/Cinedor.apk" data-download aria-label="Download"><svg class="ic"><use href="#i-download"/></svg></a>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
