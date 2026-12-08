@@ -23,6 +23,16 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 img { display: block; }
 img.bad { visibility: hidden; }
+/* Line icons */
+.i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+.btn .i, .chip .i, .mecard b .i, .row h3 .i, .notice .i, .reply .i { margin-right: 6px; }
+.badge .i { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; color: #facc15; }
+.cmt small .i { width: 11px; height: 11px; margin-right: 2px; color: #f472b6; }
+.pbtn { display: inline-grid; place-items: center; }
+.pbtn .i { width: 18px; height: 18px; }
+.pk .i { width: 26px; height: 26px; }
+.tp .i, .tc .i { width: 22px; height: 22px; }
+.row h3 .i { color: var(--accent2); }
 .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* Focus ring (keyboard + TV remote) */

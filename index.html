@@ -47,13 +47,13 @@
 <div class="player" id="player" hidden>
   <div class="player-box">
     <div class="player-bar">
-      <button class="pbtn" id="pClose" aria-label="Close player">✕</button>
+      <button class="pbtn" id="pClose" aria-label="Close player" data-ic="close"></button>
       <div class="ptitle" id="pTitle"></div>
       <select id="pSub" class="psel" aria-label="Subtitles" hidden></select>
       <select id="pSpeed" class="psel" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <select id="pQuality" class="psel" aria-label="Quality"></select>
-      <button class="pbtn" id="pPip" aria-label="Picture in picture">⧉</button>
-      <button class="pbtn" id="pDl" aria-label="Download">⬇</button>
+      <button class="pbtn" id="pPip" aria-label="Picture in picture" data-ic="pip"></button>
+      <button class="pbtn" id="pDl" aria-label="Download" data-ic="download"></button>
     </div>
     <video id="video" controls playsinline preload="auto"></video>
     <div class="pmsg" id="pMsg" hidden></div>
@@ -64,10 +64,10 @@
   <div class="mprog"><i id="mBar"></i></div>
   <img id="mCover" alt="" referrerpolicy="no-referrer" src="/assets/logo.png">
   <div class="mtxt"><b id="mTitle"></b><small id="mArtist"></small></div>
-  <button class="pbtn" id="mPrev" aria-label="Previous">⏮</button>
-  <button class="pbtn" id="mPlay" aria-label="Play or pause">⏸</button>
-  <button class="pbtn" id="mNext" aria-label="Next">⏭</button>
-  <button class="pbtn" id="mClose" aria-label="Close">✕</button>
+  <button class="pbtn" id="mPrev" aria-label="Previous" data-ic="prev"></button>
+  <button class="pbtn" id="mPlay" aria-label="Play or pause" data-ic="pause"></button>
+  <button class="pbtn" id="mNext" aria-label="Next" data-ic="next"></button>
+  <button class="pbtn" id="mClose" aria-label="Close" data-ic="close"></button>
   <audio id="audio" preload="none"></audio>
 </div>
 
@@ -77,7 +77,7 @@
   <a href="/app#donate">Support us</a>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script src="/vendor/hls.min.js"></script>
 <script src="/watch.js"></script>
 </body>
 </html>

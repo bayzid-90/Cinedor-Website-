@@ -92,7 +92,7 @@
     const p = $(".don-pick"); if (p) p.textContent = "৳" + b.dataset.amt;
   }));
   $$("[data-copy]").forEach((b) => b.addEventListener("click", () => {
-    const done = () => { b.classList.add("done"); const t = b.innerHTML; b.textContent = "✓"; setTimeout(() => { b.classList.remove("done"); b.innerHTML = t; }, 1400); };
+    const done = () => { b.classList.add("done"); const t = b.innerHTML; b.textContent = "Copied"; setTimeout(() => { b.classList.remove("done"); b.innerHTML = t; }, 1400); };
     if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); else done();
   }));
 

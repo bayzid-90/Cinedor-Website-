@@ -213,6 +213,49 @@
   const cleanName = (t) => String(t || "").replace(/\[[^\]]*\]/g, "").replace(/\(\d{4}\)/g, "").replace(/\s+/g, " ").trim() || t;
   const tagOf = (t) => (String(t || "").match(/\[([^\]]+)\]/) || [])[1] || "";
 
+
+  // ---------- icons (Cinedor's own line icons, no emoji) ----------
+  const ICONS = {
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    prev: '<path d="M6 5v14M18 6l-9 6 9 6z"/>',
+    next: '<path d="M18 5v14M6 6l9 6-9 6z"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    pip: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    share: '<path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+    sound: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" stroke="none"/>',
+    heart: '<path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" fill="currentColor" stroke="none"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
+    flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-1 2-2 3-4 4 0-1.5-.5-2.5-1-3C7 9 6 11.5 6 15a6 6 0 0 0 6 6z"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    tool: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.2L4 17l3 3 5.3-5.2a4 4 0 0 0 5.2-5.3l-2.4 2.4-2.6-.4-.4-2.6z"/>',
+    bookmark: '<path d="M7 4h10v16l-5-3.5L7 20z"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    chat: '<path d="M5 5h14v10H10l-5 4z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/>',
+    send: '<path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="M10 13.5 21 4"/>',
+    people: '<circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.5M17 14.5a5.5 5.5 0 0 1 3.5 4.5"/>',
+    note: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    back: '<path d="M9 6h11v12H9l-5-6z"/><path d="M12 10l4 4M16 10l-4 4"/>',
+    bug: '<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7v12M4 11h4M16 11h4M5 17l3-1.5M19 17l-3-1.5M9 4l1.5 2M15 4l-1.5 2"/>',
+    inbox: '<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',
+    pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    cc: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10.5 10a2 2 0 1 0 0 4M17 10a2 2 0 1 0 0 4"/>',
+    live: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+  };
+  const ic = (name, cls) => '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
+  /** Only web links (no "javascript:" and friends) from the Admin config. */
+  const safeUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "");
+
+  document.querySelectorAll("[data-ic]").forEach((el) => { el.innerHTML = ic(el.dataset.ic); });
+
   // ---------- links ----------
   function linkOf(it) {
     if (it.src === "s1") return "#/t/s1/" + enc(it.id) + "?p=" + enc(it.path) + "&n=" + enc(it.title);
@@ -225,16 +268,16 @@
       '<a class="card" href="' + linkOf(it) + '" data-f>' +
       (ranked ? '<span class="num">' + (i + 1) + "</span>" : "") +
       '<div class="pic">' +
-      (it.rating ? '<span class="badge">★ ' + esc(it.rating) + "</span>" : "") +
+      (it.rating ? '<span class="badge">' + ic("star") + esc(it.rating) + "</span>" : "") +
       (it.poster ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") +
       "</div>" +
       '<div class="t">' + esc(it.title) + "</div></a>"
     );
   }
-  function rowHtml(title, items, ranked) {
+  function rowHtml(title, items, ranked, icon) {
     if (!items || !items.length) return "";
     return (
-      '<section class="row' + (ranked ? " rank" : "") + '"><h3>' + esc(title) + '</h3><div class="rail">' +
+      '<section class="row' + (ranked ? " rank" : "") + '"><h3>' + (icon ? ic(icon) : "") + esc(title) + '</h3><div class="rail">' +
       items.map((it, i) => cardHtml(it, i, ranked)).join("") + "</div></section>"
     );
   }
@@ -267,16 +310,16 @@
 
     let html = heroHtml(heroItems);
     html += rowHtml("Continue watching", cont);
-    html += rowHtml("🏆 Top 10 Today", top10, true);
-    html += rowHtml("🔥 Trending now", trending.slice(10));
+    html += rowHtml("Top 10 Today", top10, true, "trophy");
+    html += rowHtml("Trending now", trending.slice(10), false, "flame");
     html += rowHtml("New uploads", latest);
     html += rowHtml("Movies", s2all.filter((x) => x.kind === "movie"));
     html += rowHtml("Web Series", s2all.filter((x) => x.kind === "series"));
     shelves.forEach((s) => { html += rowHtml(s.title, s.items); });
-    if (!shelves.some((x) => /coming soon/i.test(x.title))) html += rowHtml("🗓 Coming Soon", s1Items(up));
+    if (!shelves.some((x) => /coming soon/i.test(x.title))) html += rowHtml("Coming Soon", s1Items(up), false, "calendar");
     html += '<div id="platforms"></div>';
     if (!heroItems.length && !shelves.length && !latest.length) html += '<p class="empty">Couldn’t reach the servers. Please try again in a moment.</p>';
-    view.innerHTML = (cfg.maintenance && cfg.maintenance.enabled ? '<div class="notice">🛠 ' + esc(cfg.maintenance.message || "") + "</div>" : "") + html;
+    view.innerHTML = (cfg.maintenance && cfg.maintenance.enabled ? '<div class="notice">' + ic("tool") + esc(cfg.maintenance.message || "") + "</div>" : "") + html;
     startHero();
     showNotices(cfg);
     // Streaming platforms (like the app's Netflix / Prime rows).
@@ -312,9 +355,9 @@
     const box = document.createElement("div");
     box.className = "sheet";
     box.innerHTML = '<div class="sheet-box notice-box" role="dialog">' +
-      (pick.image ? '<img class="nimg" referrerpolicy="no-referrer" alt="" src="' + esc(pick.image) + '">' : "") +
+      (safeUrl(pick.image) ? '<img class="nimg" referrerpolicy="no-referrer" alt="" src="' + esc(safeUrl(pick.image)) + '">' : "") +
       "<h3>" + esc(pick.title || "") + "</h3>" + (pick.message ? "<p>" + esc(pick.message) + "</p>" : "") +
-      '<div class="nbtns">' + (pick.buttonUrl ? '<a class="btn play" target="_blank" rel="noopener" data-f href="' + esc(pick.buttonUrl) + '">' + esc(pick.buttonText || "Open") + "</a>" : "") +
+      '<div class="nbtns">' + (safeUrl(pick.buttonUrl) ? '<a class="btn play" target="_blank" rel="noopener noreferrer" data-f href="' + esc(safeUrl(pick.buttonUrl)) + '">' + esc(pick.buttonText || "Open") + "</a>" : "") +
       '<button class="btn" data-f id="nOk">' + esc(pick.buttonUrl ? "Close" : pick.buttonText || "OK") + "</button></div></div>";
     document.body.appendChild(box);
     const close = () => box.remove();
@@ -330,9 +373,9 @@
         '<div class="slide' + (i === 0 ? " on" : "") + '">' +
         '<img class="bgimg" referrerpolicy="no-referrer" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'src="' + esc(it.backdrop || it.poster) + '">' +
         '<div class="info"><h2>' + esc(cleanName(it.title)) + "</h2>" +
-        '<div class="meta">' + [tagOf(it.title), it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "★ " + it.rating]
+        '<div class="meta">' + [tagOf(it.title), it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating]
           .filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
-        '<a class="btn play" href="' + linkOf(it) + '" data-f>▶ Watch now</a></div></div>'
+        '<a class="btn play" href="' + linkOf(it) + '" data-f>' + ic("play") + "Watch now</a></div></div>"
       ).join("") +
       '<div class="dots">' + items.map((_, i) => '<button aria-label="Slide ' + (i + 1) + '"' + (i === 0 ? ' class="on"' : "") + "></button>").join("") + "</div></section>"
     );
@@ -426,7 +469,7 @@
 
   // ---------- Explore (filters, like the app) ----------
   const GENRES = ["Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Music", "Mystery", "Romance", "Sci-Fi", "Thriller", "War", "Western"];
-  const COUNTRIES = [["Bangladesh", "🇧🇩 Bangladesh"], ["India", "🇮🇳 India"], ["United States", "🇺🇸 USA"], ["United Kingdom", "🇬🇧 UK"], ["South Korea", "🇰🇷 Korea"], ["China", "🇨🇳 China"], ["Japan", "🇯🇵 Japan"], ["Turkey", "🇹🇷 Turkey"], ["Pakistan", "🇵🇰 Pakistan"], ["Thailand", "🇹🇭 Thailand"], ["France", "🇫🇷 France"]];
+  const COUNTRIES = [["Bangladesh", "Bangladesh"], ["India", "India"], ["United States", "USA"], ["United Kingdom", "UK"], ["South Korea", "Korea"], ["China", "China"], ["Japan", "Japan"], ["Turkey", "Turkey"], ["Pakistan", "Pakistan"], ["Thailand", "Thailand"], ["France", "France"]];
   const PLATFORMS = [["Netflix", "Netflix"], ["PrimeVideo", "Prime Video"], ["Disney", "Disney+"], ["AppleTV", "Apple TV+"], ["Hulu", "Hulu"], ["Zee5", "ZEE5"], ["Hoichoi", "Hoichoi"], ["Viu", "Viu"]];
   const explore = { type: "movies", genre: "", year: "", country: "", platform: "" };
 
@@ -516,12 +559,12 @@
         const el = document.createElement("section");
         el.className = "reel";
         el.innerHTML = '<video loop playsinline muted preload="none" data-src="' + esc(it.video) + '"' + (it.poster ? ' poster="' + esc(it.poster) + '"' : "") + "></video>" +
-          '<div class="rinfo"><h3>' + esc(it.title) + "</h3><div class=\"meta\">" + [it.year, it.genre && it.genre.split(",")[0], it.rating && "★ " + it.rating].filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
-          '<a class="btn play" data-f href="' + linkOf(it) + '">▶ Watch full</a><button class="btn rsound" data-f>🔇 Sound</button></div>';
+          '<div class="rinfo"><h3>' + esc(it.title) + "</h3><div class=\"meta\">" + [it.year, it.genre && it.genre.split(",")[0], it.rating && "IMDb " + it.rating].filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
+          '<a class="btn play" data-f href="' + linkOf(it) + '">' + ic("play") + 'Watch full</a><button class="btn rsound" data-f>' + ic("mute") + "Sound</button></div>";
         const v = el.querySelector("video");
         v.addEventListener("error", () => { if (v.src && v.src.indexOf(S2) !== 0) v.src = relay(v.dataset.src, S1_REFERER); });
         v.addEventListener("click", () => (v.paused ? v.play() : v.pause()));
-        el.querySelector(".rsound").onclick = (e) => { v.muted = !v.muted; e.target.textContent = v.muted ? "🔇 Sound" : "🔊 Sound"; };
+        el.querySelector(".rsound").onclick = () => { v.muted = !v.muted; el.querySelector(".rsound").innerHTML = ic(v.muted ? "mute" : "sound") + "Sound"; };
         box.appendChild(el);
         io.observe(el);
       });
@@ -566,8 +609,8 @@
     const box = document.getElementById("tracks");
     if (!box) return;
     box.innerHTML = list.length ? list.map((t, i) =>
-      '<button class="track" data-f data-t="' + i + '"><span class="tc">' + (t.cover ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(t.cover) + '">' : "♪") + "</span>" +
-      '<span class="tt"><b>' + esc(t.title) + "</b><small>" + esc(t.artist) + "</small></span><span class=\"tp\">▶</span></button>").join("") : '<p class="empty">No songs found.</p>';
+      '<button class="track" data-f data-t="' + i + '"><span class="tc">' + (t.cover ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(t.cover) + '">' : ic("note")) + "</span>" +
+      '<span class="tt"><b>' + esc(t.title) + "</b><small>" + esc(t.artist) + "</small></span><span class=\"tp\">" + ic("play") + "</span></button>").join("") : '<p class="empty">No songs found.</p>';
     box.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { queue = list; playTrack(Number(b.dataset.t)); }));
   }
   function playTrack(i) {
@@ -586,8 +629,8 @@
   document.getElementById("mNext").onclick = () => playTrack(qi + 1);
   document.getElementById("mPlay").onclick = () => (audio.paused ? audio.play() : audio.pause());
   document.getElementById("mClose").onclick = () => { audio.pause(); mbar.hidden = true; document.body.classList.remove("has-mbar"); };
-  audio.addEventListener("play", () => (document.getElementById("mPlay").textContent = "⏸"));
-  audio.addEventListener("pause", () => (document.getElementById("mPlay").textContent = "▶"));
+  audio.addEventListener("play", () => (document.getElementById("mPlay").innerHTML = ic("pause")));
+  audio.addEventListener("pause", () => (document.getElementById("mPlay").innerHTML = ic("play")));
   audio.addEventListener("ended", () => playTrack(qi + 1));
   audio.addEventListener("timeupdate", () => { document.getElementById("mBar").style.width = (audio.duration ? (audio.currentTime / audio.duration) * 100 : 0) + "%"; });
 
@@ -598,17 +641,17 @@
     const set = store.get("cd_settings", { autoNext: true });
     const links = [];
     if (cfg.community && cfg.community.enabled) {
-      if (cfg.community.buttonUrl) links.push([cfg.community.buttonUrl, "✈️ " + (cfg.community.buttonText || "Telegram")]);
-      if (cfg.community.secondaryUrl) links.push([cfg.community.secondaryUrl, "📘 " + (cfg.community.secondaryText || "Facebook")]);
-    } else if (cfg.social && cfg.social.telegramGroup) links.push([cfg.social.telegramGroup, "✈️ Telegram Group"]);
+      if (cfg.community.buttonUrl) links.push([cfg.community.buttonUrl, cfg.community.buttonText || "Telegram", "send"]);
+      if (cfg.community.secondaryUrl) links.push([cfg.community.secondaryUrl, cfg.community.secondaryText || "Facebook", "people"]);
+    } else if (cfg.social && cfg.social.telegramGroup) links.push([cfg.social.telegramGroup, "Telegram Group", "send"]);
     view.innerHTML = '<div class="page me"><h1>Me</h1>' +
       '<div class="mecards">' +
-      '<a class="mecard" data-f href="#/mylist"><b>📌 My List</b><small>' + store.get("cd_list", []).length + " saved</small></a>" +
-      '<a class="mecard" data-f href="#/adult"><b>🔞 18+ Zone</b><small>PIN protected</small></a>' +
-      '<a class="mecard" data-f href="#/feedback"><b>💬 Feedback &amp; help</b><small>Report a problem, request a title</small></a>' +
-      '<a class="mecard" data-f href="/app"><b>📲 Get the App</b><small>Android &amp; TV · offline downloads</small></a>' +
-      '<a class="mecard" data-f href="/app#donate"><b>❤️ Support Cinedor</b><small>Help keep it free</small></a>' +
-      links.map(([u, l]) => '<a class="mecard" data-f target="_blank" rel="noopener" href="' + esc(u) + '"><b>' + esc(l) + "</b><small>Join the Cinedor family</small></a>").join("") +
+      '<a class="mecard" data-f href="#/mylist"><b>' + ic("bookmark") + 'My List</b><small>' + store.get("cd_list", []).length + " saved</small></a>" +
+      '<a class="mecard" data-f href="#/adult"><b>' + ic("lock") + '18+ Zone</b><small>PIN protected</small></a>' +
+      '<a class="mecard" data-f href="#/feedback"><b>' + ic("chat") + 'Feedback &amp; help</b><small>Report a problem, request a title</small></a>' +
+      '<a class="mecard" data-f href="/app"><b>' + ic("phone") + 'Get the App</b><small>Android &amp; TV · offline downloads</small></a>' +
+      '<a class="mecard" data-f href="/app#donate"><b>' + ic("heart") + 'Support Cinedor</b><small>Help keep it free</small></a>' +
+      links.filter(([u]) => safeUrl(u)).map(([u, l, i]) => '<a class="mecard" data-f target="_blank" rel="noopener noreferrer" href="' + esc(safeUrl(u)) + '"><b>' + ic(i) + esc(l) + "</b><small>Join the Cinedor family</small></a>").join("") +
       "</div>" +
       (cont.length ? '<div class="sec"><h4>Watch history <button class="link" id="clearHist" data-f>Clear</button></h4></div>' + rowHtml("", cont) : "") +
       '<div class="sec"><h4>Settings</h4>' +
@@ -628,19 +671,19 @@
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   function pinPad(title, sub, onDone) {
-    view.innerHTML = '<div class="page pinpage"><h1>🔞 18+ Zone</h1><p class="note">' + esc(sub) + '</p><h3>' + esc(title) + '</h3>' +
+    view.innerHTML = '<div class="page pinpage"><h1>18+ Zone</h1><p class="note">' + esc(sub) + '</p><h3>' + esc(title) + '</h3>' +
       '<div class="pindots" id="dots"><i></i><i></i><i></i><i></i></div><div class="pinpad">' +
-      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k) => k ? '<button class="pk" data-f data-k="' + k + '">' + k + "</button>" : "<span></span>").join("") +
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map((k) => k ? '<button class="pk" data-f data-k="' + k + '"' + (k === "del" ? ' aria-label="Delete"' : "") + ">" + (k === "del" ? ic("back") : k) + "</button>" : "<span></span>").join("") +
       '</div><p class="pinmsg" id="pinMsg"></p></div>';
     let pin = "";
     const dots = () => document.querySelectorAll("#dots i").forEach((d, i) => d.classList.toggle("on", i < pin.length));
     const press = (k) => {
-      if (k === "⌫") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+      if (k === "del") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
       dots();
       if (pin.length === 4) { const v = pin; pin = ""; setTimeout(() => { dots(); onDone(v); }, 150); }
     };
     view.querySelectorAll(".pk").forEach((b) => (b.onclick = () => press(b.dataset.k)));
-    const keys = (e) => { if (!document.querySelector(".pinpad")) return document.removeEventListener("keydown", keys); if (/^\d$/.test(e.key)) press(e.key); else if (e.key === "Backspace") { e.stopPropagation(); press("⌫"); } };
+    const keys = (e) => { if (!document.querySelector(".pinpad")) return document.removeEventListener("keydown", keys); if (/^\d$/.test(e.key)) press(e.key); else if (e.key === "Backspace") { e.stopPropagation(); press("del"); } };
     document.addEventListener("keydown", keys, true);
   }
   function adultPage() {
@@ -651,7 +694,7 @@
       pinPad("Set a 4-digit PIN", "Only for adults (18+). The PIN stays on this device.", (first) => {
         pinPad("Enter the PIN again", "Only for adults (18+). The PIN stays on this device.", async (again) => {
           if (again !== first) { adultPage(); return; }
-          const salt = Math.random().toString(36).slice(2);
+          const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
           store.set("cd_pin", { salt, hash: await sha(salt + ":" + first) });
           try { sessionStorage.setItem("cd_adult", "1"); } catch (e) { /* ignore */ }
           adultList();
@@ -660,12 +703,24 @@
       return;
     }
     pinPad("Enter your PIN", "This section is locked.", async (v) => {
-      if ((await sha(lock.salt + ":" + v)) === lock.hash) { try { sessionStorage.setItem("cd_adult", "1"); } catch (e) { /* ignore */ } adultList(); }
-      else { const m = document.getElementById("pinMsg"); if (m) m.textContent = "Wrong PIN. Try again."; }
+      // 5 wrong tries lock it for 30 seconds (like the app).
+      const fail = store.get("cd_pin_fail", { n: 0, until: 0 });
+      const m = document.getElementById("pinMsg");
+      if (Date.now() < fail.until) { if (m) m.textContent = "Too many tries. Wait " + Math.ceil((fail.until - Date.now()) / 1000) + " seconds."; return; }
+      if ((await sha(lock.salt + ":" + v)) === lock.hash) {
+        store.set("cd_pin_fail", { n: 0, until: 0 });
+        try { sessionStorage.setItem("cd_adult", "1"); } catch (e) { /* ignore */ }
+        adultList();
+      } else {
+        fail.n++;
+        if (fail.n >= 5) { fail.n = 0; fail.until = Date.now() + 30000; }
+        store.set("cd_pin_fail", fail);
+        if (m) m.textContent = fail.until > Date.now() ? "Too many tries. Wait 30 seconds." : "Wrong PIN. Try again.";
+      }
     });
   }
   async function adultList() {
-    view.innerHTML = '<div class="page"><h1>🔞 18+ Zone</h1><div class="grid" id="grid">' + Array.from({ length: 12 }, () => '<div class="card"><div class="pic skel"></div></div>').join("") + "</div></div>";
+    view.innerHTML = '<div class="page"><h1>18+ Zone</h1><div class="grid" id="grid">' + Array.from({ length: 12 }, () => '<div class="card"><div class="pic skel"></div></div>').join("") + "</div></div>";
     const words = ["ullu", "kooku", "primeflix", "hot web series", "uncut web series", "hotshots", "primeshots", "besharams", "nuefliks", "voovi", "tadka prime", "atrangii", "bigshots", "neonx", "moodx", "jalva", "yessma", "erotic", "uncut", "adult"];
     const [a, b] = await Promise.all([
       Promise.all(words.map((q) => safe(s1("search", { q })))),
@@ -692,11 +747,11 @@
     store.set("cd_fb", out);
     return out;
   }
-  const FB_TYPES = ["🎬 Video not playing", "💬 Subtitles", "⬇️ Download", "🐞 Website problem", "🙏 Request a title", "💡 Idea", "✍️ Other"];
+  const FB_TYPES = [["film", "Video not playing"], ["cc", "Subtitles"], ["download", "Download"], ["bug", "Website problem"], ["inbox", "Request a title"], ["bulb", "Idea"], ["pen", "Other"]];
   async function feedbackPage() {
-    let type = FB_TYPES[0];
+    let type = FB_TYPES[0][1];
     view.innerHTML = '<div class="page fb"><h1>Feedback &amp; help</h1><p class="note">Tell us what went wrong or which title you want. The Cinedor team reads every message.</p>' +
-      '<div class="chips" id="fbt">' + FB_TYPES.map((t, i) => '<button class="chip' + (i ? "" : " on") + '" data-f data-t="' + esc(t) + '">' + esc(t) + "</button>").join("") + "</div>" +
+      '<div class="chips" id="fbt">' + FB_TYPES.map(([icon, t], i) => '<button class="chip' + (i ? "" : " on") + '" data-f data-t="' + esc(t) + '">' + ic(icon) + esc(t) + "</button>").join("") + "</div>" +
       '<textarea id="fbm" data-f rows="5" maxlength="2000" placeholder="Write here… (title name, what happened)"></textarea>' +
       '<input id="fbc" data-f maxlength="200" placeholder="Email or Telegram (optional)">' +
       '<button class="btn play" id="fbs" data-f>Send</button><p class="note" id="fbmsg"></p>' +
@@ -712,7 +767,7 @@
       const fields = { uid: str(a ? a.uid : ""), category: str(type), message: str(msg), contact: str(document.getElementById("fbc").value.trim()), status: str("open"), reply: str(""),
         device: str("Website · " + navigator.userAgent.slice(0, 120)), country: str((navigator.language || "").split("-")[1] || ""), appVersion: str("web"), createdAt: { timestampValue: new Date().toISOString() } };
       const r = a ? await fetch(FB_DOCS + "/feedback", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.tok }, body: JSON.stringify({ fields }) }).catch(() => null) : null;
-      if (r && r.ok) { out.textContent = "✅ Sent. Thank you!"; document.getElementById("fbm").value = ""; loadMine(); }
+      if (r && r.ok) { out.textContent = "Sent. Thank you!"; document.getElementById("fbm").value = ""; loadMine(); }
       else out.textContent = "Couldn’t send right now. Please try again.";
     };
     async function loadMine() {
@@ -725,7 +780,7 @@
       const f = (d, k) => (d.fields && d.fields[k] && (d.fields[k].stringValue || d.fields[k].timestampValue)) || "";
       const items = (Array.isArray(r) ? r : []).map((x) => x.document).filter(Boolean).sort((x, y) => f(y, "createdAt").localeCompare(f(x, "createdAt")));
       box.innerHTML = items.length ? items.map((d) => '<div class="fbitem"><b>' + esc(f(d, "category")) + '</b> <span class="st ' + esc(f(d, "status")) + '">' + esc(f(d, "status") === "open" ? "Waiting" : f(d, "status")) + "</span><p>" + esc(f(d, "message")) + "</p>" +
-        (f(d, "reply") ? '<p class="reply">💬 ' + esc(f(d, "reply")) + "</p>" : "") + "</div>").join("") : '<p class="empty">Nothing yet.</p>';
+        (f(d, "reply") ? '<p class="reply">' + ic("chat") + esc(f(d, "reply")) + "</p>" : "") + "</div>").join("") : '<p class="empty">Nothing yet.</p>';
     }
     loadMine();
   }
@@ -820,7 +875,7 @@
 
   function playLive(ch) {
     if (!ch) return;
-    openPlayer("🔴 " + ch.name);
+    openPlayer("LIVE · " + ch.name);
     setSubs([]);
     // http links can't play on an https page: those always go through the relay.
     const options = ch.links.map((l, i) => ({ url: l.url, ref: l.ref, label: "Link " + (i + 1), hls: true, mustRelay: l.url.indexOf("http://") === 0 }));
@@ -951,11 +1006,11 @@
     if (rel) rel.innerHTML = rowHtml("More like this", x.related.slice(0, 20));
     const com = document.getElementById("comments");
     if (com && x.comments.length) com.innerHTML = "<h4>Comments · " + x.comments.length + "</h4>" + x.comments.map((c) =>
-      '<div class="cmt"><span class="ph">' + (c.pic ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.pic) + '">' : esc(c.who.slice(0, 1))) + "</span><div><b>" + esc(c.who) + "</b>" + (c.likes ? " <small>♥ " + c.likes + "</small>" : "") + "<p>" + esc(c.text) + "</p></div></div>").join("");
+      '<div class="cmt"><span class="ph">' + (c.pic ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.pic) + '">' : esc(c.who.slice(0, 1))) + "</span><div><b>" + esc(c.who) + "</b>" + (c.likes ? " <small>" + ic("heart") + c.likes + "</small>" : "") + "<p>" + esc(c.text) + "</p></div></div>").join("");
     const an = document.getElementById("anilist");
     if (an && x.ani) {
       const a = x.ani;
-      an.innerHTML = '<h4>AniList</h4><div class="chips">' + [a.averageScore && "★ " + (a.averageScore / 10).toFixed(1), a.status && a.status.replace(/_/g, " ").toLowerCase(),
+      an.innerHTML = '<h4>AniList</h4><div class="chips">' + [a.averageScore && "Score " + (a.averageScore / 10).toFixed(1), a.status && a.status.replace(/_/g, " ").toLowerCase(),
         a.episodes && a.episodes + " episodes", a.nextAiringEpisode && "Ep " + a.nextAiringEpisode.episode + " in " + Math.floor(a.nextAiringEpisode.timeUntilAiring / 86400) + "d " + Math.floor((a.nextAiringEpisode.timeUntilAiring % 86400) / 3600) + "h",
         a.studios && a.studios.nodes && a.studios.nodes[0] && a.studios.nodes[0].name].filter(Boolean).map((t) => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>";
     }
@@ -983,21 +1038,21 @@
       '<div class="dwrap">' +
       '<div class="dposter">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + "</div>" +
       '<div class="dinfo"><h1>' + esc(it.title) + "</h1>" +
-      '<div class="meta">' + [it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "★ " + it.rating, d.genre]
+      '<div class="meta">' + [it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating, d.genre]
         .filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
       (d.synopsis ? '<p class="syn">' + esc(d.synopsis) + "</p>" : "") +
-      '<button class="btn play" id="playBtn" data-f>▶ ' + (d.seasons.length ? "Play S" + d.se + " E" + d.ep : "Play") + "</button>" +
-      '<button class="btn" id="dlBtn" data-f>⬇ Download</button>' +
-      '<button class="btn" id="listBtn" data-f>' + (inList ? "✓ In My List" : "+ My List") + "</button>" +
-      (d.trailer ? '<button class="btn" id="trBtn" data-f>🎞 Trailer</button>' : "") +
-      '<button class="btn" id="shBtn" data-f>↗ Share</button>' +
+      '<button class="btn play" id="playBtn" data-f>' + ic("play") + (d.seasons.length ? "Play S" + d.se + " E" + d.ep : "Play") + "</button>" +
+      '<button class="btn" id="dlBtn" data-f>' + ic("download") + "Download</button>" +
+      '<button class="btn" id="listBtn" data-f>' + (inList ? ic("check") + "In My List" : ic("plus") + "My List") + "</button>" +
+      (d.trailer ? '<button class="btn" id="trBtn" data-f>' + ic("film") + "Trailer</button>" : "") +
+      '<button class="btn" id="shBtn" data-f>' + ic("share") + "Share</button>" +
       "</div></div>" +
       (d.seasons.length > 1 ? '<div class="sec"><h4>Season</h4><div class="chips">' +
         d.seasons.map((s) => '<button class="chip' + (s.se === d.se ? " on" : "") + '" data-se="' + s.se + '" data-f>Season ' + s.se + "</button>").join("") + "</div></div>" : "") +
       (cur ? '<div class="sec"><h4>Episodes · ' + cur.eps.length + '</h4><div class="chips">' +
         cur.eps.map((e) => '<button class="chip ep' + (e === d.ep ? " on" : "") + '" data-ep="' + e + '" data-f>' + String(e).padStart(2, "0") + "</button>").join("") + "</div></div>" : "") +
       (d.dubs && d.dubs.length > 1 ? '<div class="sec"><h4>Audio &amp; Dubs</h4><div class="chips">' +
-        d.dubs.map((x) => '<a class="chip' + (x.id === it.id ? " on" : "") + '" data-f href="#/t/s1/' + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + '">🔊 ' + esc(x.name) + "</a>").join("") + "</div></div>" : "") +
+        d.dubs.map((x) => '<a class="chip' + (x.id === it.id ? " on" : "") + '" data-f href="#/t/s1/' + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + '">' + ic("sound") + esc(x.name) + "</a>").join("") + "</div></div>" : "") +
       '<div class="sec" id="versions"></div>' +
       '<div class="sec" id="anilist"></div>' +
       (d.cast && d.cast.length ? '<div class="sec"><h4>Cast</h4><div class="cast">' + d.cast.map((c) =>
@@ -1015,7 +1070,7 @@
     };
     document.getElementById("shBtn").onclick = async () => {
       const url = location.href;
-      try { if (navigator.share) await navigator.share({ title: it.title, url }); else { await navigator.clipboard.writeText(url); document.getElementById("shBtn").textContent = "✓ Link copied"; } } catch (e) { /* cancelled */ }
+      try { if (navigator.share) await navigator.share({ title: it.title, url }); else { await navigator.clipboard.writeText(url); document.getElementById("shBtn").innerHTML = ic("check") + "Link copied"; } } catch (e) { /* cancelled */ }
     };
     loadExtras(d);
     document.getElementById("dlBtn").onclick = () => openDownloads(d.se, d.ep);
@@ -1214,7 +1269,7 @@
     const box = document.createElement("div");
     box.className = "sheet";
     box.innerHTML = '<div class="sheet-box" role="dialog" aria-label="Download"><div class="sheet-head"><b>Download · ' + esc(name) + '</b>' +
-      '<button class="pbtn" data-f aria-label="Close">✕</button></div><div class="sheet-body"><p class="empty">Finding files…</p></div></div>';
+      '<button class="pbtn" data-f aria-label="Close">' + ic("close") + '</button></div><div class="sheet-body"><p class="empty">Finding files…</p></div></div>';
     document.body.appendChild(box);
     const close = () => box.remove();
     box.querySelector(".pbtn").onclick = close;
@@ -1227,9 +1282,9 @@
     if (!body) return;
     body.innerHTML = opts.length
       ? '<div class="chips">' + opts.map((o) =>
-          '<a class="chip" data-f download="' + esc(name) + '.mp4" href="' + esc(relay(o.url, o.ref) + "&dl=1&name=" + enc(name + " " + o.label)) + '">⬇ ' + esc(o.label) + "</a>").join("") + "</div>" +
+          '<a class="chip" data-f download="' + esc(name) + '.mp4" href="' + esc(relay(o.url, o.ref) + "&dl=1&name=" + enc(name + " " + o.label)) + '">' + ic("download") + esc(o.label) + "</a>").join("") + "</div>" +
         '<p class="note">The file saves to your Downloads folder.</p>'
-      : '<p class="empty">This one can only be streamed right now. The Cinedor app can save it for offline viewing.</p><a class="btn play" href="/app" data-f>📲 Get the App</a>';
+      : '<p class="empty">This one can only be streamed right now. The Cinedor app can save it for offline viewing.</p><a class="btn play" href="/app" data-f>' + ic("phone") + 'Get the App</a>';
   }
 
   function openPlayer(title) {
