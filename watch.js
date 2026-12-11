@@ -288,6 +288,20 @@
     history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4h4M12 8v4.5l3 2"/>',
     trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
     shield: '<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/>',
+    refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7"/><path d="M19.5 4v4.5H15"/>',
+    bellf: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z" fill="currentColor" stroke="none"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    homef: '<path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z" fill="currentColor" stroke="none"/>',
+    hearto: '<path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/>',
+    livetv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4M10.5 11v5l4-2.5z"/>',
+    livetvf: '<rect x="3" y="7" width="18" height="13" rx="2" fill="currentColor" fill-opacity=".25"/><path d="M8 3l4 4 4-4"/><path d="M10.5 11v5l4-2.5z" fill="currentColor"/>',
+    masks: '<path d="M3 4h9v6a4.5 4.5 0 0 1-9 0z"/><path d="M12 9h9v6a4.5 4.5 0 0 1-9 0"/><path d="M5.5 7.5h1M8.5 7.5h1M5.8 11a2 2 0 0 0 3.4 0M14.5 12.5h1M17.5 12.5h1M14.8 16.5a2 2 0 0 1 3.4 0"/>',
+    masksf: '<path d="M3 4h9v6a4.5 4.5 0 0 1-9 0z" fill="currentColor"/><path d="M12 9h9v6a4.5 4.5 0 0 1-9 0" fill="currentColor"/><path d="M5.5 7.5h1M8.5 7.5h1M14.5 12.5h1M17.5 12.5h1" stroke="#0e1a24"/>',
+    aif: '<path d="M10 3l2 5.5L17.5 10.5 12 12.5 10 18l-2-5.5L2.5 10.5 8 8.5z" fill="currentColor" stroke="none"/><path d="M18 14l.9 2.3 2.3.9-2.3.9L18 20.5l-.9-2.4-2.3-.9 2.3-.9zM18 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor" stroke="none"/>',
+    userf: '<circle cx="12" cy="8.3" r="4" fill="currentColor" stroke="none"/><path d="M4 20.5a8 8 0 0 1 16 0z" fill="currentColor" stroke="none"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/>',
+    premium: '<circle cx="12" cy="9.5" r="5.5"/><path d="M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7"/><path d="M12 7l.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z" fill="currentColor" stroke="none"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    aspect: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10V9h2M17 14v1h-2"/>',
     full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     fullx: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -314,13 +328,13 @@
       (it.rating ? '<span class="badge">' + ic("star") + esc(it.rating) + "</span>" : "") +
       (it.poster ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") +
       "</div>" +
-      '<div class="t">' + esc(it.title) + "</div></a>"
+      '<div class="t">' + esc(cleanName(it.title)) + "</div>" + (it.year ? '<div class="y">' + esc(it.year) + "</div>" : "") + "</a>"
     );
   }
-  function rowHtml(title, items, ranked, icon) {
+  function rowHtml(title, items, ranked, icon, seeAll) {
     if (!items || !items.length) return "";
     return (
-      '<section class="row' + (ranked ? " rank" : "") + '"><h3>' + (icon ? ic(icon) : "") + esc(title) + '</h3><div class="rail">' +
+      '<section class="row' + (ranked ? " rank" : "") + '"><h3><span>' + esc(title) + "</span>" + (seeAll ? '<a class="seeall" data-f href="' + esc(seeAll) + '">See all' + ic("arrowl", "chev") + "</a>" : "") + '</h3><div class="rail">' +
       items.map((it, i) => cardHtml(it, i, ranked)).join("") + "</div></section>"
     );
   }
@@ -371,15 +385,13 @@
     const latest = s2Items(h2);
     const more2 = s2Items(l2);
     const s2all = uniq(latest.concat(more2));
-    const heroItems = uniq(slides.concat(interleave(banners.concat(trending), latest))).filter((x) => x.poster || x.backdrop).slice(0, 20);
+    const heroList = uniq(slides.concat(interleave(banners.concat(trending), latest))).filter((x) => x.poster || x.backdrop).slice(0, 20);
     const top10 = (s1Items(rk).length ? s1Items(rk) : trending.length ? trending : s2all).slice(0, 10);
     const cont = cfg.sections && cfg.sections.continueWatching === false ? [] : store.get("cd_continue", []).slice(0, 20);
 
-    let html = heroHtml(heroItems) + '<nav class="quick" aria-label="More sections">' +
-      [["movies", "film", "Movies"], ["series", "season", "Series"], ["live", "tv", "Live TV"], ["shorts", "play", "Shorts"], ["music", "note", "Music"], ["explore", "grid", "Explore"], ["mylist", "bookmark", "My List"]]
-        .map(([h, i, l]) => '<a data-f href="#/' + h + '"><span class="aci">' + ic(i) + "</span>" + l + "</a>").join("") + "</nav>";
-    html += rowHtml("Continue watching", cont);
-    html += rowHtml("Top 10 Today", top10, true, "trophy");
+    let html = heroHtml(heroList);
+    html += rowHtml("Top 10 Today", top10, true, "", "#/explore");
+    html += rowHtml("Continue Watching", cont, false, "", "#/me/history");
     html += '<div id="liveNow"></div>';
     html += rowHtml("Trending now", trending.slice(10), false, "flame");
     html += rowHtml("Trending TV Series", trending.filter((x) => x.kind === "series"), false, "season");
@@ -391,7 +403,7 @@
     shelves.forEach((s) => { html += rowHtml(noEmoji(s.title), s.items); });
     if (!shelves.some((x) => /coming soon/i.test(x.title))) html += rowHtml("Coming Soon", s1Items(up), false, "calendar");
     html += '<div id="platforms"></div>';
-    if (!heroItems.length && !shelves.length && !latest.length) html += '<p class="empty">Couldn’t reach the servers. Please try again in a moment.</p>';
+    if (!heroList.length && !shelves.length && !latest.length) html += '<p class="empty">Couldn’t reach the servers. Please try again in a moment.</p>';
     view.innerHTML = (cfg.maintenance && cfg.maintenance.enabled ? '<div class="notice">' + ic("tool") + esc(cfg.maintenance.message || "") + "</div>" : "") + html;
     startHero();
     showNotices(cfg);
@@ -440,36 +452,70 @@
     box.addEventListener("click", (e) => { if (e.target === box) close(); });
   }
 
+  /** Language word in a title ("… Hindi ORG", "[Tamil]") for the hero's white chip. */
+  const langOf = (it) => (String(it.title + " " + (it.lang || "")).match(/\b(Hindi|English|Tamil|Telugu|Bangla|Bengali|Korean|Japanese|Chinese|Malayalam|Kannada|Urdu|Dual Audio)\b/i) || [])[1] || "";
   function heroHtml(items) {
     if (!items.length) return "";
+    heroItems = items;
     return (
-      '<section class="hero" id="hero">' +
-      items.map((it, i) =>
-        '<div class="slide' + (i === 0 ? " on" : "") + '">' +
-        '<img class="bgimg" referrerpolicy="no-referrer" alt="" ' + (i < 2 ? "" : 'loading="lazy" ') + 'src="' + esc(it.backdrop || it.poster) + '">' +
-        '<div class="info"><h2>' + esc(cleanName(it.title)) + "</h2>" +
-        '<div class="meta">' + [tagOf(it.title), it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating]
-          .filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
-        '<a class="btn play" href="' + linkOf(it) + '" data-f>' + ic("play") + "Watch now</a></div></div>"
-      ).join("") +
-      '<div class="dots">' + items.map((_, i) => '<button aria-label="Slide ' + (i + 1) + '"' + (i === 0 ? ' class="on"' : "") + "></button>").join("") + "</div></section>"
+      '<section class="hero" id="hero"><div class="htrack" id="htrack">' +
+      items.map((it, i) => {
+        const chips = [it.rating ? '<span class="hc">' + ic("star") + esc(it.rating) + "</span>" : "", it.year ? '<span class="hc">' + esc(it.year) + "</span>" : "",
+          langOf(it) ? '<span class="hc lang">' + esc(langOf(it)) + "</span>" : ""].join("");
+        const genres = String(it.genre || "").split(",").map((g) => g.trim()).filter(Boolean).slice(0, 3);
+        return '<div class="hcard" data-i="' + i + '">' +
+          '<img referrerpolicy="no-referrer" alt="" ' + (i < 3 ? "" : 'loading="lazy" ') + 'src="' + esc(it.poster || it.backdrop) + '">' +
+          '<div class="hinfo">' + (chips ? '<div class="hchips">' + chips + "</div>" : "") +
+          (genres.length ? '<div class="hchips">' + genres.map((g) => '<span class="hc">' + esc(g) + "</span>").join("") + "</div>" : "") +
+          '<div class="hbtns"><a class="gpill play" data-f href="' + linkOf(it) + '&play=1">' + ic("play") + 'Play</a><button class="gpill ghost" data-f data-hlist="' + i + '">' + ic(inMyList(it) ? "check" : "plus") + "My List</button></div></div></div>";
+      }).join("") +
+      '</div><div class="dots">' + items.map((_, i) => '<button aria-label="Slide ' + (i + 1) + '"' + (i === 0 ? ' class="on"' : "") + "></button>").join("") + "</div></section>"
     );
   }
   let heroTimer = null;
+  let heroItems = [];
+  const inMyList = (it) => store.get("cd_list", []).some((x) => x.src === it.src && x.id === it.id);
   function startHero() {
     clearInterval(heroTimer);
     const hero = document.getElementById("hero");
     if (!hero) return;
-    const slides = hero.querySelectorAll(".slide");
+    const cards = [...hero.querySelectorAll(".hcard")];
     const dots = hero.querySelectorAll(".dots button");
+    const n = cards.length;
     let cur = 0;
-    const show = (n) => {
-      slides[cur].classList.remove("on"); dots[cur].classList.remove("on");
-      cur = (n + slides.length) % slides.length;
-      slides[cur].classList.add("on"); dots[cur].classList.add("on");
+    const place = () => {
+      cards.forEach((c, i) => {
+        let d = i - cur;
+        if (d > n / 2) d -= n;
+        if (d < -n / 2) d += n;
+        c.dataset.pos = d === 0 ? "0" : d === 1 ? "1" : d === -1 ? "-1" : d > 0 ? "2" : "-2";
+      });
+      dots.forEach((x, i) => x.classList.toggle("on", i === cur));
     };
-    dots.forEach((d, i) => d.addEventListener("click", () => { show(i); restart(); }));
+    const show = (k) => { cur = (k + n) % n; place(); };
     const restart = () => { clearInterval(heroTimer); heroTimer = setInterval(() => show(cur + 1), 6000); };
+    dots.forEach((d, i) => d.addEventListener("click", () => { show(i); restart(); }));
+    cards.forEach((c, i) => c.addEventListener("click", (e) => {
+      if (c.dataset.pos !== "0") { e.preventDefault(); show(i); restart(); return; }
+      if (e.target.closest("a, button")) return;
+      location.hash = linkOf(heroItems[i]);
+    }));
+    hero.querySelectorAll("[data-hlist]").forEach((b) => (b.onclick = (e) => {
+      e.stopPropagation();
+      const it = heroItems[Number(b.dataset.hlist)];
+      const list = store.get("cd_list", []).filter((x) => !(x.src === it.src && x.id === it.id));
+      const add = !inMyList(it);
+      if (add) list.unshift(it);
+      store.set("cd_list", list.slice(0, 200));
+      b.innerHTML = ic(add ? "check" : "plus") + "My List";
+    }));
+    // Swipe left / right
+    let sx = null;
+    hero.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+    let swiped = 0;
+    hero.addEventListener("pointerup", (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) { swiped = Date.now(); show(cur + (dx < 0 ? 1 : -1)); restart(); } });
+    hero.addEventListener("click", (e) => { if (Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+    place();
     restart();
   }
 
@@ -481,7 +527,8 @@
     // Same requests as the app: Korean / Chinese / Taiwanese / Hong Kong series, plus Server 2.
     const countries = { kdrama: ["Korea"], cdrama: ["China", "Taiwan", "Hong Kong"] }[kind];
     const s2Word = { kdrama: "Korean", cdrama: "Chinese" }[kind];
-    view.innerHTML = '<div class="page"><h1>' + label + '</h1><div class="grid" id="grid"></div><div class="more" id="more"></div></div>';
+    // Like the app: a poster carousel, Trending and Top Rated rows, then every title.
+    view.innerHTML = '<div id="catTop"><div class="hero skel"></div></div><section class="row"><h3><span>All ' + label + '</span></h3></section><div class="page grid-page"><div class="grid" id="grid"></div><div class="more" id="more"></div></div>';
     const grid = document.getElementById("grid");
     const more = document.getElementById("more");
     const seen = new Set();
@@ -507,7 +554,17 @@
       const l1 = s1Items(a).filter((x) => countries || kind === "anime" || x.kind === want);
       const l2 = s2Items(b).filter((x) => countries ? x.kind !== "movie" : x.kind === want);
       const fresh = interleave(l1, l2).filter((x) => { const k = x.src + norm(x.title); if (seen.has(k)) return false; seen.add(k); return true; });
+      if (page === 1) {
+        const top = document.getElementById("catTop");
+        const withPic = fresh.filter((x) => x.poster);
+        const rated = fresh.filter((x) => Number(x.rating) > 0).sort((x, y) => Number(y.rating) - Number(x.rating));
+        if (top) top.innerHTML = heroHtml(withPic.slice(0, 8)) + rowHtml("Trending", fresh.slice(0, 20)) + rowHtml("Top Rated", rated.slice(0, 20)) +
+          rowHtml("New", fresh.filter((x) => x.year).sort((x, y) => Number(y.year) - Number(x.year)).slice(0, 20));
+        startHero();
+      }
       grid.insertAdjacentHTML("beforeend", fresh.map((it) => cardHtml(it)).join(""));
+      const ps = document.getElementById("psub");
+      if (ps && CAT_SUB[kind]) ps.textContent = CAT_SUB[kind][1] + " • " + seen.size + " titles";
       if (!s1Items(a).length && (countries || !s2Items(b).length)) done = true;
       more.innerHTML = done ? (seen.size ? "" : '<p class="empty">Nothing here right now.</p>') : '<button class="btn" id="moreBtn" data-f>Load more</button>';
       const btn = document.getElementById("moreBtn");
@@ -712,7 +769,7 @@
   // ---------- Me ----------
   // ---------- Me (same layout as the app: profile, quick tiles, menu) ----------
   const AV_SHAPES = ["50%", "28%", "hex", "dia", "star", "leaf"];
-  const profile = () => Object.assign({ name: "Movie fan", av: 0 }, store.get("cd_profile", {}));
+  const profile = () => Object.assign({ name: "Movie fan", av: 4 }, store.get("cd_profile", {}));
   function avatarHtml(pr, size) {
     const sh = AV_SHAPES[pr.av] || "50%";
     const cls = /%/.test(sh) ? "" : " av-" + sh;
@@ -732,29 +789,29 @@
       if (cfg.community.buttonUrl) links.push([cfg.community.buttonUrl, cfg.community.buttonText || "Telegram", "send"]);
       if (cfg.community.secondaryUrl) links.push([cfg.community.secondaryUrl, cfg.community.secondaryText || "Facebook", "people"]);
     } else if (cfg.social && cfg.social.telegramGroup) links.push([cfg.social.telegramGroup, "Telegram Group", "send"]);
-    const row = (href, icon, title, sub, ext) => '<a class="mrow" data-f href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + '><span class="mic2">' + ic(icon) + "</span><span class=\"mtx\"><b>" + esc(title) + "</b><small>" + esc(sub) + "</small></span>" + ic("arrowl", "chev") + "</a>";
-    view.innerHTML = '<div class="page me">' +
-      '<div class="pcardx"><div class="pcard-av">' + avatarHtml(pr, 60) + '</div><div class="pcard-t"><b>' + esc(pr.name) + "</b><small>" + store.get("cd_list", []).length + " in My List · " + hist.length + ' watched</small></div><button class="chip" id="editProfile" data-f>' + ic("pen") + "Edit</button></div>" +
+    const row = (href, icon, title, sub, ext, badge) => '<a class="mrow" data-f href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + '><span class="mic2">' + ic(icon) + "</span><span class=\"mtx\"><b>" + esc(title) + "</b><small>" + esc(sub) + "</small></span>" + (badge ? '<span class="mbadge">' + esc(badge) + "</span>" : "") + ic("arrowl", "chev") + "</a>";
+    const nList = store.get("cd_list", []).length;
+    view.innerHTML = '<div class="page me"><h1 class="metitle">Me</h1>' +
+      '<div class="pcardx"><div class="pcard-av">' + avatarHtml(pr, 74) + '</div><div class="pcard-t"><b>' + esc(pr.name) + "</b><small>" + nList + " in My List · " + hist.length + ' watched</small></div><button class="gpill" id="editProfile" data-f>' + ic("pen") + "Edit</button></div>" +
+      '<a class="mmusic" data-f href="#/music"><span class="mmi">' + ic("note") + '</span><span><b>Cinedor Music</b><small>Free songs · search · favourites</small></span></a>' +
       '<div class="mtiles">' +
-      '<a class="mtile" data-f href="#/explore"><span class="aci">' + ic("grid") + "</span><b>Explore</b><small>Find anything</small></a>" +
-      '<a class="mtile" data-f href="#/shorts"><span class="aci">' + ic("play") + "</span><b>Shorts</b><small>Quick clips</small></a>" +
-      '<a class="mtile" data-f href="#/mylist"><span class="aci">' + ic("bookmark") + "</span><b>My List</b><small>" + store.get("cd_list", []).length + " saved</small></a>" +
+      '<a class="mtile t1" data-f href="#/explore"><span class="aci">' + ic("compass") + "</span><b>Explore</b><small>Find anything</small></a>" +
+      '<a class="mtile t2" data-f href="#/shorts"><span class="aci">' + ic("play") + "</span><b>Shorts</b><small>Quick clips</small></a>" +
+      '<a class="mtile t3" data-f href="#/mylist"><span class="aci">' + ic("bookmark") + "</span><b>My List</b><small>" + nList + " saved</small></a>" +
       "</div>" +
-      (hist.length ? '<div class="sec"><h4>Continue watching</h4></div>' + rowHtml("", hist.slice(0, 12)) : "") +
       '<div class="menu">' +
-      row("#/mylist", "bookmark", "Library", "My List (" + store.get("cd_list", []).length + ")") +
+      row("#/mylist", "bookmark", "Library", "My List (" + nList + ")") +
       row("#/me/history", "history", "Watch history", hist.length + " watched") +
       row("#/me/reminders", "bell", "Reminders", store.get("cd_remind", []).length + " coming soon") +
-      (st.family ? "" : row("#/adult", "lock", "18+ Zone", "PIN protected")) +
+      (st.family ? "" : row("#/adult", "lock", "18+ Zone", "Locked with PIN · tap to open", false, "18+")) +
       row("#/feedback", "chat", "Feedback & help", "Report a problem or request a title") +
       row("#/ai", "ai", "Cinedor Ai", "Can't find a movie? Ask the AI") +
-      row("#/music", "note", "Music", "Songs from Audius and Cinedor") +
-      "</div><div class=\"menu\">" +
       row("#/me/settings", "gear", "Settings", "Player, subtitles & privacy") +
+      row("#/me/about", "info", "About", "Cinedor · version & info") +
+      "</div><div class=\"menu\">" +
       row("/app", "phone", "Get the App", "Android & TV · offline downloads") +
       row("/app#donate", "heart", "Support Cinedor", "Help keep it free") +
       links.filter(([u]) => safeUrl(u)).map(([u, l, i]) => row(safeUrl(u), i, l, "Join the Cinedor family", true)).join("") +
-      row("#/me/about", "shield", "About", "Cinedor · website & info") +
       "</div></div>";
     document.getElementById("editProfile").onclick = editProfile;
   }
@@ -853,7 +910,7 @@
     const box = document.getElementById("aiChat");
     const draw = () => {
       box.innerHTML = (aiChat.length ? "" : '<div class="emptybox">' + ic("ai") + "<b>Can’t remember the name?</b><small>Tell Cinedor Ai what you remember: the story, an actor, a scene. It finds it in Cinedor.</small></div>") +
-        aiChat.map((m) => '<div class="bub ' + (m.me ? "me" : "ai") + '">' + (m.wait ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(m.text)) +
+        aiChat.map((m) => '<div class="bub ' + (m.me ? "me" : "ai") + '">' + (m.wait ? '<span class="tdots"><i></i><i></i><i></i></span>' : esc(m.text)) +
           (m.items && m.items.length ? '<div class="aires">' + m.items.map((it) => cardHtml(it)).join("") + "</div>" : "") + "</div>").join("");
       box.scrollTop = box.scrollHeight;
       window.scrollTo(0, document.body.scrollHeight);
@@ -1086,23 +1143,46 @@
   }
 
   async function tvPage() {
-    view.innerHTML = '<div class="page"><h1>Live TV</h1><div class="chips" id="tvGroups"></div><div class="tvgrid" id="tvGrid">' +
-      Array.from({ length: 18 }, () => '<div class="tv skel"></div>').join("") + "</div></div>";
+    // Same layout as the app's Live TV: logo header, channel search, groups, numbered cards with a heart.
+    view.innerHTML = '<div class="page tvpage"><div class="tvhead"><img class="tvlogo" src="/assets/logo.png" alt="" width="66" height="66"><div class="tvht"><h1>Live TV</h1><small id="tvCount">Loading channels…</small></div><span class="livepill">LIVE</span></div>' +
+      '<label class="tvsearch">' + ic("search") + '<input id="tvQ" data-f type="search" autocomplete="off" placeholder="চ্যানেল খুঁজুন…" aria-label="Find a channel"></label>' +
+      '<div class="chips scrollx" id="tvGroups"></div><h2 class="tvh" id="tvH">সব চ্যানেল</h2><div class="tvgrid" id="tvGrid">' +
+      Array.from({ length: 9 }, () => '<div class="tvcard skel"></div>').join("") + "</div></div>";
     const all = await loadChannels();
-    const groups = ["All"].concat(["Bangla", "News", "Sports", "Entertainment", "Movies", "Music", "Kids", "Documentary", "Devotional"].filter((g) => all.some((c) => c.kind === g)));
+    const favs = () => store.get("cd_tvfav", []);
+    const cnt = document.getElementById("tvCount");
+    if (cnt) cnt.textContent = all.length + " চ্যানেল";
+    const groups = ["All"].concat(favs().length ? ["Favourites"] : [], ["Bangla", "News", "Sports", "Entertainment", "Movies", "Music", "Kids", "Documentary", "Devotional"].filter((g) => all.some((c) => c.kind === g)));
     let pick = "All";
+    let term = "";
     const draw = () => {
-      const list = all.filter((c) => pick === "All" || c.kind === pick);
+      const f = favs();
+      const list = all.filter((c) => (pick === "All" || (pick === "Favourites" ? f.indexOf(c.key) >= 0 : c.kind === pick)) && (!term || norm(c.name).indexOf(term) >= 0));
       const grid = document.getElementById("tvGrid");
       if (!grid) return;
-      grid.innerHTML = list.length ? list.map((c) =>
-        '<button class="tv" data-f data-ch="' + esc(c.key) + '">' +
-        '<span class="logo">' + (c.logo ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.logo) + '">' : "") + "<i>" + esc(c.name.slice(0, 2).toUpperCase()) + "</i></span>" +
-        '<span class="n">' + esc(c.name) + "</span></button>").join("") : '<p class="empty">No channels right now.</p>';
-      grid.querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => playLive(all.find((c) => c.key === b.dataset.ch))));
-      document.getElementById("tvGroups").innerHTML = groups.map((g) => '<button class="chip' + (g === pick ? " on" : "") + '" data-f data-g="' + g + '">' + g + "</button>").join("");
+      document.getElementById("tvH").textContent = pick === "All" ? "সব চ্যানেল" : pick;
+      grid.innerHTML = list.length ? list.slice(0, 600).map((c) =>
+        '<div class="tvcard" role="button" tabindex="0" data-f data-ch="' + esc(c.key) + '">' +
+        '<div class="tvlogo2"><span class="tvno"><i></i>' + (all.indexOf(c) + 1) + '</span><button class="tvfav' + (f.indexOf(c.key) >= 0 ? " on" : "") + '" data-fav="' + esc(c.key) + '" aria-label="Favourite">' + ic(f.indexOf(c.key) >= 0 ? "heart" : "hearto") + "</button>" +
+        (c.logo ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.logo) + '">' : '<i class="ini">' + esc(c.name.slice(0, 2).toUpperCase()) + "</i>") + "</div>" +
+        "<b>" + esc(c.name) + "</b><small>" + esc(/\b(4k|uhd)\b/i.test(c.name) ? "4K" : /\bhd\b/i.test(c.name) ? "HD" : c.kind || "Live") + "</small></div>").join("") : '<p class="empty">No channels found.</p>';
+      grid.querySelectorAll("[data-ch]").forEach((b) => {
+        const go = () => playLive(all.find((c) => c.key === b.dataset.ch));
+        b.onclick = (e) => { if (!e.target.closest(".tvfav")) go(); };
+        b.onkeydown = (e) => { if (e.key === "Enter") go(); };
+      });
+      grid.querySelectorAll("[data-fav]").forEach((b) => (b.onclick = (e) => {
+        e.stopPropagation();
+        const l = favs(); const k = b.dataset.fav; const i = l.indexOf(k);
+        if (i >= 0) l.splice(i, 1); else l.unshift(k);
+        store.set("cd_tvfav", l.slice(0, 200));
+        b.classList.toggle("on", i < 0); b.innerHTML = ic(i < 0 ? "heart" : "hearto");
+      }));
+      document.getElementById("tvGroups").innerHTML = groups.map((g) => '<button class="gpill' + (g === pick ? " on" : "") + '" data-f data-g="' + g + '">' + g + "</button>").join("");
       document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { pick = b.dataset.g; draw(); }));
     };
+    let t = null;
+    document.getElementById("tvQ").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { term = norm(e.target.value); draw(); }, 150); };
     draw();
   }
 
@@ -1238,7 +1318,7 @@
     const x = await d.extras;
     if (current !== d) return;
     const rel = document.getElementById("related");
-    if (rel) rel.innerHTML = rowHtml("More like this", x.related.slice(0, 20));
+    if (rel) rel.innerHTML = x.related.length ? '<div class="grid">' + x.related.slice(0, 24).map((it) => cardHtml(it)).join("") + "</div>" : '<p class="empty">No similar titles listed yet.</p>';
     const com = document.getElementById("comments");
     if (com && x.comments.length) com.innerHTML = "<h4>Comments · " + x.comments.length + "</h4>" + x.comments.map((c) =>
       '<div class="cmt"><span class="ph">' + (c.pic ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.pic) + '">' : esc(c.who.slice(0, 1))) + "</span><div><b>" + esc(c.who) + "</b>" + (c.likes ? " <small>" + ic("heart") + c.likes + "</small>" : "") + "<p>" + esc(c.text) + "</p></div></div>").join("");
@@ -1262,50 +1342,75 @@
     } catch (e) { return null; }
   }
 
+  /** Other audio versions of this title (Server 1 dubs, Server 2 language copies). */
+  function langList(d) {
+    const it = d.item;
+    if (it.src === "s1") return (d.dubs || []).map((x) => ({ name: x.name, on: x.id === it.id, href: "#/t/s1/" + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) }));
+    const vs = d.versions || [];
+    return vs.length ? [{ name: tagOf(it.title) || "This version", on: true, href: "" }].concat(vs.slice(0, 12).map((v) => ({ name: tagOf(v.title) || cleanName(v.title), on: false, href: "#/t/s2/" + enc(v.path) + "?n=" + enc(v.title) }))) : [];
+  }
   function renderDetail() {
     const d = current;
     const it = d.item;
     const inList = store.get("cd_list", []).some((x) => x.src === it.src && x.id === it.id);
     const cur = d.seasons.find((s) => s.se === d.se);
+    const langs = langList(d);
+    // Keep a playing video alive while the page redraws.
+    const playingHere = !player.hidden && player.classList.contains("inline");
+    if (playingHere) document.body.insertBefore(player, document.getElementById("mbar"));
     const act = (key, icon, label, on, primary) =>
       '<button class="act' + (on ? " on" : "") + (primary ? " primary" : "") + '" data-f data-act="' + key + '"><span class="aci">' + ic(icon) + "</span><span>" + label + "</span></button>";
     const acts = [
       act("dl", "download", "Download", false, true),
-      act("list", inList ? "check" : "plus", "My List", inList),
+      act("list", inList ? "check" : "list", "My List", inList),
       act("share", "share", "Share"),
-      it.release && it.release > today() ? act("remind", "calendar", remindOn(it) ? "Reminder on" : "Remind me", remindOn(it)) : "",
-      d.trailer ? act("trailer", "film", "Trailer") : "",
-      d.dubs && d.dubs.length > 1 ? act("audio", "lang", "Language", d.panel === "audio") : "",
-      d.seasons.length > 1 ? act("season", "season", "Season", d.panel === "season") : "",
+      langs.length > 1 ? act("audio", "lang", "Language", d.panel === "audio") : "",
+      act("sub", "cc", "Subtitle"),
+      act("quality", "hq", "Quality"),
       cur ? act("ep", "list", "Episode", d.panel === "ep") : "",
+      d.seasons.length > 1 ? act("season", "season", "Season", d.panel === "season") : "",
+      d.trailer ? act("trailer", "film", "Trailer") : "",
+      it.release && it.release > today() ? act("remind", "calendar", remindOn(it) ? "Reminder on" : "Remind me", remindOn(it)) : "",
     ].join("");
     let panel = "";
-    if (d.panel === "audio") panel = "<h5>Language</h5><div class=\"chips\">" + d.dubs.map((x) => '<a class="chip' + (x.id === it.id ? " on" : "") + '" data-f href="#/t/s1/' + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + '">' + esc(x.name) + "</a>").join("") + "</div>";
-    if (d.panel === "season") panel = "<h5>Season</h5><div class=\"chips\">" + d.seasons.map((x) => '<button class="chip' + (x.se === d.se ? " on" : "") + '" data-se="' + x.se + '" data-f>Season ' + x.se + "</button>").join("") + "</div>";
+    if (d.panel === "audio") panel = "<h5>Language</h5><div class=\"chips\">" + langs.map((x) => x.href ? '<a class="gpill' + (x.on ? " on" : "") + '" data-f href="' + esc(x.href) + '">' + esc(x.name) + "</a>" : '<span class="gpill on">' + esc(x.name) + "</span>").join("") + "</div>";
+    if (d.panel === "season") panel = "<h5>Season</h5><div class=\"chips\">" + d.seasons.map((x) => '<button class="gpill' + (x.se === d.se ? " on" : "") + '" data-se="' + x.se + '" data-f>Season ' + x.se + "</button>").join("") + "</div>";
     if (d.panel === "ep" && cur) panel = "<h5>Season " + d.se + " · " + cur.eps.length + " episodes</h5><div class=\"eps\">" + cur.eps.map((e) => '<button class="epn' + (e === d.ep ? " on" : "") + '" data-ep="' + e + '" data-f>' + String(e).padStart(2, "0") + "</button>").join("") + "</div>";
+    const tab = d.tab || "for";
+    const chips = [d.seasons.length ? d.seasons.length + (d.seasons.length > 1 ? " Seasons" : " Season") : "", it.year, it.kind === "anime" ? "Anime" : it.kind === "series" ? "" : "Movie", it.rating && "IMDb " + it.rating].filter(Boolean);
     view.innerHTML =
       '<div class="detail">' +
-      '<div class="dhero">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.backdrop || it.poster) + '">' : "") + "</div>" +
+      '<div class="dframe" id="dframe">' + (it.backdrop || it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.backdrop || it.poster) + '">' : "") +
+      '<div class="dfov"><div class="dftop"><button class="pbtn pback" id="dBack" data-f aria-label="Back">' + ic("arrowl") + '</button><span class="dft">' + esc(it.title) + "</span></div>" +
+      '<button class="pplay dfplay" id="playBtn" data-f aria-label="Play">' + ic("play") + "</button>" +
+      (d.seasons.length ? '<span class="dfep">S' + d.se + " · E" + d.ep + "</span>" : "") + "</div></div>" +
       '<div class="dbody">' +
       '<div class="dtop"><div class="dposter">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + "</div>" +
-      '<div class="dinfo"><h1>' + esc(cleanName(it.title)) + "</h1>" +
-      '<div class="meta">' + [tagOf(it.title), it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating]
-        .filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
+      '<div class="dinfo"><h1>' + esc(it.title) + "</h1>" +
+      (chips.length ? '<div class="dchips">' + chips.map((m) => '<span class="dtag">' + esc(m) + "</span>").join("") + "</div>" : "") +
       (d.genre ? '<div class="genres">' + esc(String(d.genre).split(",").map((g) => g.trim()).filter(Boolean).join(" · ")) + "</div>" : "") +
       "</div></div>" +
-      '<button class="btn play wide" id="playBtn" data-f>' + ic("play") + (d.seasons.length ? "Play  S" + d.se + " · E" + d.ep : "Play") + "</button>" +
-      (d.synopsis ? '<p class="syn" id="syn">' + esc(d.synopsis) + "</p>" : "") +
+      (d.synopsis ? '<p class="syn" id="syn">' + esc(d.synopsis) + '</p><button class="showmore" id="synMore" data-f>Show more</button>' : "") +
       '<div class="acts">' + acts + "</div>" +
       (panel ? '<div class="apanel">' + panel + "</div>" : "") +
       "</div>" +
-      '<div class="sec" id="versions"></div>' +
-      '<div class="sec" id="anilist"></div>' +
-      (d.cast && d.cast.length ? '<div class="sec"><h4>Cast</h4><div class="cast">' + d.cast.map((c) =>
+      '<div class="sec" id="versions"></div><div class="sec" id="anilist"></div>' +
+      '<div class="dtabs"><button class="dtab' + (tab === "for" ? " on" : "") + '" data-tabk="for" data-f>For you</button>' +
+      (d.cast && d.cast.length ? '<button class="dtab' + (tab === "cast" ? " on" : "") + '" data-tabk="cast" data-f>Cast</button>' : "") +
+      '<button class="dtab' + (tab === "com" ? " on" : "") + '" data-tabk="com" data-f>Comments</button></div>' +
+      '<div class="dpane" id="related"' + (tab === "for" ? "" : " hidden") + '><p class="empty">Loading…</p></div>' +
+      (d.cast && d.cast.length ? '<div class="dpane"' + (tab === "cast" ? "" : " hidden") + ' id="castPane"><div class="cast">' + d.cast.map((c) =>
         '<a class="person" data-f href="#/search/' + enc(c.name) + '"><span class="ph">' + (c.pic ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.pic) + '">' : esc(c.name.slice(0, 1))) + "</span><b>" + esc(c.name) + "</b><small>" + esc(c.role) + "</small></a>").join("") + "</div></div>" : "") +
-      '<div id="related"></div><div class="sec" id="comments"></div>' +
+      '<div class="dpane" id="comments"' + (tab === "com" ? "" : " hidden") + '><p class="empty">No comments yet.</p></div>' +
       "</div>";
-    const syn = document.getElementById("syn");
-    if (syn) syn.onclick = () => syn.classList.toggle("open");
+    if (playingHere) { const f = document.getElementById("dframe"); f.appendChild(player); f.classList.add("playing"); }
+    view.querySelectorAll("[data-tabk]").forEach((b) => (b.onclick = () => { d.tab = b.dataset.tabk; view.querySelectorAll("[data-tabk]").forEach((x) => x.classList.toggle("on", x === b));
+      const show = { for: "related", cast: "castPane", com: "comments" }[d.tab];
+      ["related", "castPane", "comments"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = id !== show; }); }));
+    document.getElementById("dBack").onclick = () => { if (history.length > 1) history.back(); else location.hash = "#/"; };
+    const sm = document.getElementById("synMore");
+    if (sm) sm.onclick = () => { const x = document.getElementById("syn"); x.classList.toggle("open"); sm.textContent = x.classList.contains("open") ? "Show less" : "Show more"; };
+    const whenPlaying = async (fn) => { if (player.hidden || !playing || playing.trailer) await play(d.se, d.ep); fn(); };
     const on = (k, fn) => { const b = view.querySelector('[data-act="' + k + '"]'); if (b) b.onclick = fn; };
     const toggle = (k) => () => { d.panel = d.panel === k ? "" : k; renderDetail(); };
     on("audio", toggle("audio"));
@@ -1325,6 +1430,8 @@
     });
     loadExtras(d);
     on("dl", () => openDownloads(d.se, d.ep));
+    on("sub", () => whenPlaying(() => pickFrom(pSub, "Subtitles")));
+    on("quality", () => whenPlaying(() => { if (pQuality.options.length) pickFrom(pQuality, "Video quality"); }));
     on("remind", () => { toggleRemind(it); renderDetail(); });
     on("list", () => {
       const list = store.get("cd_list", []).filter((x) => !(x.src === it.src && x.id === it.id));
@@ -1764,6 +1871,16 @@
     const ns = current.seasons.find((x) => x.se > playing.se);
     return ns ? { se: ns.se, ep: ns.eps[0] } : null;
   }
+  // Resize: Fit → Fill → Stretch, like the app's aspect button.
+  const FITS = [["contain", "Fit"], ["cover", "Fill"], ["fill", "Stretch"]];
+  let fitI = 0;
+  $("pFit").onclick = () => {
+    fitI = (fitI + 1) % FITS.length;
+    video.style.objectFit = FITS[fitI][0];
+    pMsg.hidden = false; pMsg.style.color = ""; pMsg.textContent = "Display: " + FITS[fitI][1];
+    clearTimeout($("pFit")._t); $("pFit")._t = setTimeout(() => { if (pMsg.textContent.indexOf("Display:") === 0) pMsg.hidden = true; }, 1200);
+    poke();
+  };
   $("pNext").onclick = () => { const n = nextEp(); if (n) { current.se = n.se; current.ep = n.ep; play(n.se, n.ep); } };
 
   pQuality.onchange = () => { if (playing) load(playing.options[Number(pQuality.value)], video.currentTime, 0); };
@@ -1812,11 +1929,14 @@
 
   function openPlayer(title) {
     pTitle.textContent = title;
+    // On a title page the video plays at the top of the page, like the app; elsewhere full screen.
+    const frame = document.getElementById("dframe");
+    if (frame && !/^LIVE/.test(title)) { frame.appendChild(player); frame.classList.add("playing"); player.classList.add("inline"); }
+    else { document.body.insertBefore(player, document.getElementById("mbar")); player.classList.remove("inline"); document.body.style.overflow = "hidden"; }
     player.hidden = false;
     player.querySelectorAll(".ppanel").forEach((x) => x.remove());
     paintSeek(0); $("pBuf").style.width = "0"; $("pCur").textContent = "0:00"; $("pDur").textContent = "";
     setPlayIcon(); applyPlayerSettings(); showUi(true);
-    document.body.style.overflow = "hidden";
     setTimeout(() => video.focus(), 50);
   }
   function closePlayer() {
@@ -1828,6 +1948,10 @@
     if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     $("pSpin").hidden = true;
     player.hidden = true;
+    const frame = player.closest(".dframe");
+    if (frame) frame.classList.remove("playing");
+    player.classList.remove("inline");
+    document.body.insertBefore(player, document.getElementById("mbar"));
     document.body.style.overflow = "";
     if (current && document.getElementById("playBtn")) renderDetail();
     return true;
@@ -1866,6 +1990,58 @@
 
   // ---------- router ----------
   let pageCleanup = null;
+  // ---------- top bar (like the app: CINEDOR, refresh, bell, search, then pills) ----------
+  const CAT_SUB = { kdrama: ["K-Drama", "Korean dramas"], cdrama: ["C-Drama", "Chinese & Taiwanese dramas"], anime: ["Anime", "Sub & Dub anime"] };
+  function setHead(tab) {
+    const sub = document.getElementById("subrow");
+    const sf = document.getElementById("searchForm");
+    const noHead = ["live", "me", "ai", "t", "adult", "feedback"].indexOf(tab) >= 0;
+    document.body.classList.toggle("nohead", noHead);
+    sf.hidden = tab !== "search";
+    sub.hidden = tab === "search";
+    if (CAT_SUB[tab]) sub.innerHTML = '<span class="gpill on">' + CAT_SUB[tab][0] + '</span><span class="psub" id="psub">' + CAT_SUB[tab][1] + "</span>";
+    else if (["home", "movies", "series"].indexOf(tab) >= 0) sub.innerHTML = [["home", "#/", "For You"], ["movies", "#/movies", "Movies"], ["series", "#/series", "TV Series"], ["anime", "#/anime", "Anime"]]
+      .map(([k, h, l]) => '<a class="gpill' + (k === tab ? " on" : "") + '" data-f href="' + h + '">' + l + "</a>").join("");
+    else sub.innerHTML = "";
+    document.getElementById("fab").hidden = tab === "ai";
+  }
+  document.getElementById("tSearch").onclick = () => {
+    const sf = document.getElementById("searchForm");
+    sf.hidden = false; document.getElementById("subrow").hidden = true; q.focus();
+  };
+  document.getElementById("qClose").onclick = () => {
+    if (location.hash.indexOf("#/search") === 0) { location.hash = "#/"; return; }
+    document.getElementById("searchForm").hidden = true; document.getElementById("subrow").hidden = false; q.value = "";
+  };
+  document.getElementById("tRefresh").onclick = () => { cache.clear(); route(); };
+  // Bell: the Admin panel's announcements, like the app's inbox.
+  async function bellItems() {
+    const cfg = await getConfig();
+    return [cfg.announcement, cfg.spotlight].filter((n) => n && n.enabled && (n.title || n.message));
+  }
+  async function updateBell() {
+    const items = await bellItems();
+    const read = store.get("cd_bell", []);
+    const n = items.filter((x) => read.indexOf(String(x.id || x.title)) < 0).length;
+    const el = document.getElementById("bellN");
+    el.hidden = !n; el.textContent = String(n);
+  }
+  document.getElementById("tBell").onclick = async () => {
+    const items = await bellItems();
+    store.set("cd_bell", items.map((x) => String(x.id || x.title)));
+    updateBell();
+    const box = document.createElement("div");
+    box.className = "sheet";
+    box.innerHTML = '<div class="sheet-box" role="dialog" aria-label="Notifications"><div class="sheet-head"><b>Notifications</b><button class="pbtn" data-f data-x aria-label="Close">' + ic("close") + "</button></div>" +
+      (items.length ? items.map((n) => '<div class="inbox">' + (safeUrl(n.image) ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(safeUrl(n.image)) + '">' : '<span class="mic2">' + ic("bellf") + "</span>") +
+        "<div><b>" + esc(n.title || "Cinedor") + "</b>" + (n.message ? "<p>" + esc(n.message) + "</p>" : "") +
+        (safeUrl(n.buttonUrl) ? '<a class="chip" target="_blank" rel="noopener noreferrer" data-f href="' + esc(safeUrl(n.buttonUrl)) + '">' + esc(n.buttonText || "Open") + "</a>" : "") + "</div></div>").join("")
+        : '<div class="emptybox">' + ic("bellf") + "<b>No notifications</b><small>News from Cinedor shows up here.</small></div>") + "</div>";
+    box.querySelector("[data-x]").onclick = () => box.remove();
+    box.addEventListener("click", (e) => { if (e.target === box) box.remove(); });
+    document.body.appendChild(box);
+  };
+
   function route() {
     closePlayer();
     clearInterval(heroTimer);
@@ -1874,6 +2050,7 @@
     const [path, query] = h.split("?");
     const parts = path.split("/").filter(Boolean);
     const tab = parts[0] || "home";
+    setHead(tab);
     document.querySelectorAll("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab || (a.dataset.tab === "me" && (tab === "adult" || tab === "feedback" || tab === "ai"))));
     window.scrollTo(0, 0);
     if (tab !== "search" && document.activeElement !== q) q.value = "";
@@ -1945,4 +2122,5 @@
   document.addEventListener("error", (e) => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("bad"); }, true);
 
   route();
+  updateBell();
 })();

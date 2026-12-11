@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cinedor — Watch Movies, Series &amp; Anime</title>
 <meta name="description" content="Watch movies, web series and anime free on Cinedor — on your phone, PC, laptop or TV.">
-<meta name="theme-color" content="#0b0f1a">
+<meta name="theme-color" content="#0e1a24">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/logo.png">
@@ -13,34 +13,42 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cinedor-server2.khanbhai19u.workers.dev">
 <link rel="preconnect" href="https://serverofficial.cinedor.workers.dev">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/watch.css">
 </head>
 <body>
 <header class="top" id="top">
-  <a class="brand" href="#/" aria-label="Cinedor home">
-    <img src="/assets/logo.png" alt="" width="34" height="34">
-    <span class="word">CINE<b>DOR</b></span>
-  </a>
-  <nav class="tabs" aria-label="Sections">
-    <a href="#/" data-tab="home">Home</a>
-    <a href="#/movies" data-tab="movies">Movies</a>
-    <a href="#/series" data-tab="series">Series</a>
-    <a href="#/kdrama" data-tab="kdrama">K-Drama</a>
-    <a href="#/cdrama" data-tab="cdrama">C-Drama</a>
-    <a href="#/anime" data-tab="anime">Anime</a>
-    <a href="#/live" data-tab="live">Live TV</a>
-    <a href="#/shorts" data-tab="shorts">Shorts</a>
-    <a href="#/music" data-tab="music">Music</a>
-    <a href="#/explore" data-tab="explore">Explore</a>
-    <a href="#/mylist" data-tab="mylist">My List</a>
-  </nav>
-  <form class="search" id="searchForm" role="search">
+  <div class="toprow">
+    <a class="brand" href="#/" aria-label="Cinedor home">
+      <img src="/assets/logo.png" alt="" width="40" height="40">
+      <span class="word">CINEDOR</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/" data-tab="home">Home</a>
+      <a href="#/movies" data-tab="movies">Movies</a>
+      <a href="#/series" data-tab="series">TV Series</a>
+      <a href="#/kdrama" data-tab="kdrama">K-Drama</a>
+      <a href="#/cdrama" data-tab="cdrama">C-Drama</a>
+      <a href="#/anime" data-tab="anime">Anime</a>
+      <a href="#/live" data-tab="live">Live TV</a>
+      <a href="#/shorts" data-tab="shorts">Shorts</a>
+      <a href="#/music" data-tab="music">Music</a>
+      <a href="#/explore" data-tab="explore">Explore</a>
+    </nav>
+    <div class="tbtns">
+      <button class="gbtn" id="tRefresh" aria-label="Refresh" data-ic="refresh"></button>
+      <button class="gbtn" id="tBell" aria-label="Notifications"><span data-ic="bellf"></span><em id="bellN" hidden></em></button>
+      <button class="gbtn" id="tSearch" aria-label="Search" data-ic="search"></button>
+      <a class="gbtn mebtn" href="#/me" data-tab="me" aria-label="Me" data-ic="user"></a>
+    </div>
+  </div>
+  <div class="subrow" id="subrow"></div>
+  <form class="search" id="searchForm" role="search" hidden>
     <span class="sic" data-ic="search"></span>
     <input id="q" type="search" placeholder="Search movies, series, anime" autocomplete="off" aria-label="Search">
     <button type="button" class="mic" id="mic" aria-label="Search by voice" data-ic="mic" hidden></button>
+    <button type="button" class="mic" id="qClose" aria-label="Close search" data-ic="close"></button>
   </form>
-  <a class="mebtn" href="#/me" data-tab="me" aria-label="Me" data-ic="user"></a>
 </header>
 
 <main id="view" tabindex="-1"></main>
@@ -75,6 +83,7 @@
           <button class="rbtn sm" id="bAudio" aria-label="Audio language" data-ic="lang" hidden></button>
           <button class="rbtn sm" id="bSub" aria-label="Subtitles" data-ic="cc" hidden></button>
           <button class="rbtn sm wide" id="bQuality" aria-label="Quality"><span data-ic="hq"></span><em id="lQuality"></em></button>
+          <button class="pbtn plain" id="pFit" aria-label="Resize" data-ic="aspect"></button>
           <button class="pbtn plain" id="pFull" aria-label="Full screen" data-ic="full"></button>
         </div>
       </div>
@@ -97,13 +106,14 @@
 </div>
 
 <nav class="bnav" aria-label="Main">
-  <a href="#/" data-tab="home"><span data-ic="home"></span>Home</a>
-  <a href="#/kdrama" data-tab="kdrama"><span data-ic="heart"></span>K-Drama</a>
-  <a href="#/live" data-tab="live"><span data-ic="tv"></span>TV</a>
-  <a href="#/cdrama" data-tab="cdrama"><span data-ic="spark"></span>C-Drama</a>
-  <a href="#/anime" data-tab="anime"><span data-ic="star"></span>Anime</a>
-  <a href="#/me" data-tab="me"><span data-ic="user"></span>Me</a>
+  <a href="#/" data-tab="home"><span class="bi"><span class="o" data-ic="home"></span><span class="f" data-ic="homef"></span></span>Home</a>
+  <a href="#/kdrama" data-tab="kdrama"><span class="bi"><span class="o" data-ic="hearto"></span><span class="f" data-ic="heart"></span></span>K-Drama</a>
+  <a href="#/live" data-tab="live"><span class="bi"><span class="o" data-ic="livetv"></span><span class="f" data-ic="livetvf"></span></span>TV</a>
+  <a href="#/cdrama" data-tab="cdrama"><span class="bi"><span class="o" data-ic="masks"></span><span class="f" data-ic="masksf"></span></span>C-Drama</a>
+  <a href="#/anime" data-tab="anime"><span class="bi"><span class="o" data-ic="ai"></span><span class="f" data-ic="aif"></span></span>Anime</a>
+  <a href="#/me" data-tab="me"><span class="bi"><span class="o" data-ic="user"></span><span class="f" data-ic="userf"></span></span>Me</a>
 </nav>
+<a class="fab" id="fab" href="#/ai" aria-label="Cinedor Ai"><img src="/assets/logo.png" alt="" width="52" height="52"></a>
 
 <footer class="foot">
   <span>© Cinedor</span>
