@@ -131,12 +131,17 @@
     else if (route === "related") v = await mb("/subject/detail-rec", { query: { subjectId: p.subjectId, page: 1, perPage: 18 } });
     else if (route === "comments") v = await mb("/post/list/subject", { query: { id: p.subjectId, page: 0, perPage: 20 } });
     else if (route === "platform") v = await mb("/platform/play-list", { query: { page: p.page || 1, perPage: 6, platform: p.platform } });
-    else if (route === "caption") v = await mb("/subject/caption", { query: { format: "MP4", id: p.id, subjectId: p.subjectId, detailPath: p.detailPath || "movie" } });
+    else if (route === "caption") v = (await getJson("/api/mb?r=caption&id=" + enc(p.id) + "&subjectId=" + enc(p.subjectId) + "&detailPath=" + enc(p.detailPath || "movie"))) ||
+      (await mb("/subject/caption", { query: { format: "MP4", id: p.id, subjectId: p.subjectId, detailPath: p.detailPath || "movie" } }));
     else if (route === "details") v = await mb("/detail", { query: { detailPath: p.detailPath, subjectId: p.subjectId } });
     else if (route === "stream") {
       await mbToken0();
       const q = { subjectId: p.subjectId, se: p.se || 0, ep: p.ep || 0, detailPath: p.detailPath, streamSignType: 1 };
-      const [a, b] = await Promise.all([mb("/subject/play", { query: q }), mb("/subject/download", { query: q })]);
+      // Cinedor's own lookup on the website (it sends the page address MovieBox requires), then direct.
+      const own = (r) => getJson("/api/mb?r=" + r + "&subjectId=" + enc(p.subjectId) + "&detailPath=" + enc(p.detailPath || "movie") + "&se=" + (p.se || 0) + "&ep=" + (p.ep || 0), 15000);
+      let [a, b] = await Promise.all([own("play"), own("download")]);
+      const none = (x) => !x || !x.data || !((x.data.streams || []).length || (x.data.downloads || []).length);
+      if (none(a) && none(b)) [a, b] = await Promise.all([mb("/subject/play", { query: q }), mb("/subject/download", { query: q })]);
       const pd = (a && a.data) || {};
       const dd = (b && b.data) || {};
       v = { data: { streams: (pd.streams || []).concat((dd.downloads || []).map((x) => Object.assign({ format: "MP4" }, x))), captions: (pd.captions || []).concat(dd.captions || []), headers: { Referer: S1_REFERER } } };
@@ -249,6 +254,18 @@
     pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     cc: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10.5 10a2 2 0 1 0 0 4M17 10a2 2 0 1 0 0 4"/>',
     live: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+    home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+    tv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>',
+    user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    hq: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M7 12h3M14 10h2a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 16 14h-2zM16.5 13.5 18 15"/>',
+    speed: '<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l4-5"/>',
+    lang: '<path d="M4 6h9M8.5 4v2M6 6c0 4 3 7 6 8M11 6c0 4-3 7-6 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>',
+    season: '<rect x="6" y="3" width="15" height="13" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/><path d="M11.5 7v5l4-2.5z" fill="currentColor"/>',
+    list: '<path d="M4 6h12M4 11h12M4 16h7M15 15v5l4-2.5z"/>',
+    arrowl: '<path d="M15 5l-7 7 7 7"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   };
   const ic = (name, cls) => '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
   /** Only web links (no "javascript:" and friends) from the Admin config. */
@@ -308,7 +325,9 @@
     const top10 = (s1Items(rk).length ? s1Items(rk) : trending.length ? trending : s2all).slice(0, 10);
     const cont = cfg.sections && cfg.sections.continueWatching === false ? [] : store.get("cd_continue", []).slice(0, 20);
 
-    let html = heroHtml(heroItems);
+    let html = heroHtml(heroItems) + '<nav class="quick" aria-label="More sections">' +
+      [["movies", "film", "Movies"], ["series", "season", "Series"], ["live", "tv", "Live TV"], ["shorts", "play", "Shorts"], ["music", "note", "Music"], ["explore", "grid", "Explore"], ["mylist", "bookmark", "My List"]]
+        .map(([h, i, l]) => '<a data-f href="#/' + h + '"><span class="aci">' + ic(i) + "</span>" + l + "</a>").join("") + "</nav>";
     html += rowHtml("Continue watching", cont);
     html += rowHtml("Top 10 Today", top10, true, "trophy");
     html += rowHtml("Trending now", trending.slice(10), false, "flame");
@@ -350,7 +369,7 @@
     const now = Date.now();
     const pick = [cfg.announcement, cfg.spotlight].find((n) => n && n.enabled && n.id &&
       (n.showEveryHours ? now - (seen[n.id] || 0) > n.showEveryHours * 3600000 : !seen[n.id]));
-    if (!pick || document.querySelector(".sheet")) return;
+    if (!pick || document.querySelector(".sheet") || (location.hash && location.hash !== "#/")) return;
     seen[pick.id] = now; store.set("cd_notices", seen);
     const box = document.createElement("div");
     box.className = "sheet";
@@ -1032,57 +1051,72 @@
     const it = d.item;
     const inList = store.get("cd_list", []).some((x) => x.src === it.src && x.id === it.id);
     const cur = d.seasons.find((s) => s.se === d.se);
+    const act = (key, icon, label, on, primary) =>
+      '<button class="act' + (on ? " on" : "") + (primary ? " primary" : "") + '" data-f data-act="' + key + '"><span class="aci">' + ic(icon) + "</span><span>" + label + "</span></button>";
+    const acts = [
+      act("dl", "download", "Download", false, true),
+      act("list", inList ? "check" : "plus", "My List", inList),
+      act("share", "share", "Share"),
+      d.trailer ? act("trailer", "film", "Trailer") : "",
+      d.dubs && d.dubs.length > 1 ? act("audio", "lang", "Language", d.panel === "audio") : "",
+      d.seasons.length > 1 ? act("season", "season", "Season", d.panel === "season") : "",
+      cur ? act("ep", "list", "Episode", d.panel === "ep") : "",
+    ].join("");
+    let panel = "";
+    if (d.panel === "audio") panel = "<h5>Language</h5><div class=\"chips\">" + d.dubs.map((x) => '<a class="chip' + (x.id === it.id ? " on" : "") + '" data-f href="#/t/s1/' + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + '">' + esc(x.name) + "</a>").join("") + "</div>";
+    if (d.panel === "season") panel = "<h5>Season</h5><div class=\"chips\">" + d.seasons.map((x) => '<button class="chip' + (x.se === d.se ? " on" : "") + '" data-se="' + x.se + '" data-f>Season ' + x.se + "</button>").join("") + "</div>";
+    if (d.panel === "ep" && cur) panel = "<h5>Season " + d.se + " · " + cur.eps.length + " episodes</h5><div class=\"eps\">" + cur.eps.map((e) => '<button class="epn' + (e === d.ep ? " on" : "") + '" data-ep="' + e + '" data-f>' + String(e).padStart(2, "0") + "</button>").join("") + "</div>";
     view.innerHTML =
       '<div class="detail">' +
-      (it.poster ? '<div class="backdrop"><img referrerpolicy="no-referrer" alt="" src="' + esc(it.backdrop || it.poster) + '"></div>' : "") +
-      '<div class="dwrap">' +
-      '<div class="dposter">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + "</div>" +
-      '<div class="dinfo"><h1>' + esc(it.title) + "</h1>" +
-      '<div class="meta">' + [it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating, d.genre]
+      '<div class="dhero">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.backdrop || it.poster) + '">' : "") + "</div>" +
+      '<div class="dbody">' +
+      '<div class="dtop"><div class="dposter">' + (it.poster ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + "</div>" +
+      '<div class="dinfo"><h1>' + esc(cleanName(it.title)) + "</h1>" +
+      '<div class="meta">' + [tagOf(it.title), it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", it.rating && "IMDb " + it.rating]
         .filter(Boolean).map((m) => "<span>" + esc(m) + "</span>").join("") + "</div>" +
-      (d.synopsis ? '<p class="syn">' + esc(d.synopsis) + "</p>" : "") +
-      '<button class="btn play" id="playBtn" data-f>' + ic("play") + (d.seasons.length ? "Play S" + d.se + " E" + d.ep : "Play") + "</button>" +
-      '<button class="btn" id="dlBtn" data-f>' + ic("download") + "Download</button>" +
-      '<button class="btn" id="listBtn" data-f>' + (inList ? ic("check") + "In My List" : ic("plus") + "My List") + "</button>" +
-      (d.trailer ? '<button class="btn" id="trBtn" data-f>' + ic("film") + "Trailer</button>" : "") +
-      '<button class="btn" id="shBtn" data-f>' + ic("share") + "Share</button>" +
+      (d.genre ? '<div class="genres">' + esc(String(d.genre).split(",").map((g) => g.trim()).filter(Boolean).join(" · ")) + "</div>" : "") +
       "</div></div>" +
-      (d.seasons.length > 1 ? '<div class="sec"><h4>Season</h4><div class="chips">' +
-        d.seasons.map((s) => '<button class="chip' + (s.se === d.se ? " on" : "") + '" data-se="' + s.se + '" data-f>Season ' + s.se + "</button>").join("") + "</div></div>" : "") +
-      (cur ? '<div class="sec"><h4>Episodes · ' + cur.eps.length + '</h4><div class="chips">' +
-        cur.eps.map((e) => '<button class="chip ep' + (e === d.ep ? " on" : "") + '" data-ep="' + e + '" data-f>' + String(e).padStart(2, "0") + "</button>").join("") + "</div></div>" : "") +
-      (d.dubs && d.dubs.length > 1 ? '<div class="sec"><h4>Audio &amp; Dubs</h4><div class="chips">' +
-        d.dubs.map((x) => '<a class="chip' + (x.id === it.id ? " on" : "") + '" data-f href="#/t/s1/' + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + '">' + ic("sound") + esc(x.name) + "</a>").join("") + "</div></div>" : "") +
+      '<button class="btn play wide" id="playBtn" data-f>' + ic("play") + (d.seasons.length ? "Play  S" + d.se + " · E" + d.ep : "Play") + "</button>" +
+      (d.synopsis ? '<p class="syn" id="syn">' + esc(d.synopsis) + "</p>" : "") +
+      '<div class="acts">' + acts + "</div>" +
+      (panel ? '<div class="apanel">' + panel + "</div>" : "") +
+      "</div>" +
       '<div class="sec" id="versions"></div>' +
       '<div class="sec" id="anilist"></div>' +
       (d.cast && d.cast.length ? '<div class="sec"><h4>Cast</h4><div class="cast">' + d.cast.map((c) =>
         '<a class="person" data-f href="#/search/' + enc(c.name) + '"><span class="ph">' + (c.pic ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.pic) + '">' : esc(c.name.slice(0, 1))) + "</span><b>" + esc(c.name) + "</b><small>" + esc(c.role) + "</small></a>").join("") + "</div></div>" : "") +
       '<div id="related"></div><div class="sec" id="comments"></div>' +
       "</div>";
+    const syn = document.getElementById("syn");
+    if (syn) syn.onclick = () => syn.classList.toggle("open");
+    const on = (k, fn) => { const b = view.querySelector('[data-act="' + k + '"]'); if (b) b.onclick = fn; };
+    const toggle = (k) => () => { d.panel = d.panel === k ? "" : k; renderDetail(); };
+    on("audio", toggle("audio"));
+    on("season", toggle("season"));
+    on("ep", toggle("ep"));
     document.getElementById("playBtn").onclick = () => play(d.se, d.ep);
-    const trb = document.getElementById("trBtn");
-    if (trb) trb.onclick = () => {
+    on("trailer", () => {
       openPlayer(it.title + " · Trailer");
       playing = { key: "trailer", options: [{ url: d.trailer, ref: S1_REFERER, label: "Trailer" }], live: true };
       pQuality.innerHTML = '<option value="0">Trailer</option>';
       setSubs([]);
       load(playing.options[0], 0, 9);
-    };
-    document.getElementById("shBtn").onclick = async () => {
+    });
+    on("share", async () => {
       const url = location.href;
-      try { if (navigator.share) await navigator.share({ title: it.title, url }); else { await navigator.clipboard.writeText(url); document.getElementById("shBtn").innerHTML = ic("check") + "Link copied"; } } catch (e) { /* cancelled */ }
-    };
+      try { if (navigator.share) await navigator.share({ title: it.title, url }); else { await navigator.clipboard.writeText(url); view.querySelector('[data-act="share"] span:last-child').textContent = "Copied"; } } catch (e) { /* cancelled */ }
+    });
     loadExtras(d);
-    document.getElementById("dlBtn").onclick = () => openDownloads(d.se, d.ep);
-    document.getElementById("listBtn").onclick = () => {
+    on("dl", () => openDownloads(d.se, d.ep));
+    on("list", () => {
       const list = store.get("cd_list", []).filter((x) => !(x.src === it.src && x.id === it.id));
       if (!inList) list.unshift(it);
       store.set("cd_list", list.slice(0, 200));
       renderDetail();
-    };
+    });
     view.querySelectorAll("[data-se]").forEach((b) => (b.onclick = () => {
       const s = d.seasons.find((x) => x.se === Number(b.dataset.se));
-      d.se = s.se; d.ep = s.eps[0]; renderDetail();
+      d.se = s.se; d.ep = s.eps[0]; d.panel = "ep"; renderDetail();
     }));
     view.querySelectorAll("[data-ep]").forEach((b) => (b.onclick = () => { d.ep = Number(b.dataset.ep); play(d.se, d.ep); }));
   }
@@ -1105,7 +1139,7 @@
       const data = (j && j.data) || {};
       const ref = (data.headers && data.headers.Referer) || S1_REFERER;
       const opts = (data.streams || []).filter((s) => s && s.url).map((s) => ({
-        url: s.url, ref, id: s.id || "",
+        url: s.url, ref, id: s.id || "", direct: true,
         label: (s.resolutions ? s.resolutions + "p" : s.quality || "HD"),
         hls: /m3u8/i.test(s.url) || /hls/i.test(s.format || ""),
       }));
@@ -1192,8 +1226,10 @@
       hls.loadSource(opt.url);
       hls.attachMedia(video);
     } else {
-      video.src = relay(opt.url, opt.ref);
-      video.onerror = fail;
+      // Server 1 files: straight from the video host first (no page address is sent), then the relay.
+      const useDirect = opt.direct && !opt.triedDirect;
+      video.src = useDirect ? opt.url : relay(opt.url, opt.ref);
+      video.onerror = () => { if (useDirect) { opt.triedDirect = true; load(opt, at, tries, direct); } else fail(); };
       video.onloadedmetadata = () => { if (at > 5) video.currentTime = at; video.play().catch(() => {}); };
     }
   }
@@ -1205,7 +1241,7 @@
   function setSubs(list) {
     caps = list;
     pSub.innerHTML = '<option value="-1">CC Off</option>' + list.map((c, i) => '<option value="' + i + '">' + esc(c.label) + "</option>").join("");
-    pSub.hidden = !list.length;
+    document.getElementById("bSub").hidden = !list.length;
     const want = (store.get("cd_settings", {}).sub || "English").toLowerCase();
     const i = want === "off" ? -1 : list.findIndex((c) => c.label.toLowerCase().indexOf(want) >= 0);
     pSub.value = String(i);
@@ -1237,6 +1273,32 @@
   const pPip = document.getElementById("pPip");
   if (!document.pictureInPictureEnabled) pPip.hidden = true;
   pPip.onclick = () => { (document.pictureInPictureElement ? document.exitPictureInPicture() : video.requestPictureInPicture()).catch(() => {}); };
+
+  /** Quality / Subtitle / Speed open a small list (like the app), not a browser drop-down. */
+  function pickFrom(sel, title) {
+    const box = document.createElement("div");
+    box.className = "sheet";
+    box.innerHTML = '<div class="sheet-box" role="dialog" aria-label="' + esc(title) + '"><div class="sheet-head"><b>' + esc(title) + '</b><button class="pbtn" data-f aria-label="Close">' + ic("close") + "</button></div>" +
+      '<div class="chips">' + [...sel.options].map((o) => '<button class="chip' + (o.value === sel.value ? " on" : "") + '" data-f data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</button>").join("") + "</div></div>";
+    player.appendChild(box);
+    const close = () => box.remove();
+    box.querySelector(".pbtn").onclick = close;
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    box.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event("change")); close(); syncTray(); }));
+    (box.querySelector(".chip.on") || box.querySelector(".chip")).focus();
+  }
+  const optText = (sel) => (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "");
+  function syncTray() {
+    document.getElementById("lQuality").textContent = optText(pQuality) || "Quality";
+    document.getElementById("lSub").textContent = Number(pSub.value) >= 0 ? optText(pSub) : "Subtitle";
+    document.getElementById("lSpeed").textContent = optText(pSpeed);
+    document.getElementById("bQuality").hidden = pQuality.options.length < 2;
+    document.getElementById("pDl").hidden = !!(playing && playing.live);
+  }
+  setInterval(() => { if (!player.hidden) syncTray(); }, 700);
+  document.getElementById("bQuality").onclick = () => pickFrom(pQuality, "Quality");
+  document.getElementById("bSub").onclick = () => pickFrom(pSub, "Subtitle");
+  document.getElementById("bSpeed").onclick = () => pickFrom(pSpeed, "Speed");
 
   pQuality.onchange = () => { if (playing) load(playing.options[Number(pQuality.value)], video.currentTime, 0); };
   let lastSave = 0;
@@ -1298,6 +1360,7 @@
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute("src"); video.load();
     if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+    player.querySelectorAll(".sheet").forEach((x) => x.remove());
     player.hidden = true;
     document.body.style.overflow = "";
     if (current && document.getElementById("playBtn")) renderDetail();
@@ -1328,7 +1391,7 @@
     const [path, query] = h.split("?");
     const parts = path.split("/").filter(Boolean);
     const tab = parts[0] || "home";
-    document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
+    document.querySelectorAll("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab || (a.dataset.tab === "me" && (tab === "adult" || tab === "feedback"))));
     window.scrollTo(0, 0);
     if (tab !== "search" && document.activeElement !== q) q.value = "";
     if (!parts.length) homePage();
@@ -1351,7 +1414,7 @@
   function focusables() {
     const sheet = document.querySelector(".sheet");
     const root = sheet || (player.hidden ? document : player);
-    return [...root.querySelectorAll("[data-f], .tabs a, .brand, .getapp, #q, .pbtn, .psel, video")]
+    return [...root.querySelectorAll("[data-f], .tabs a, .bnav a, .brand, .mebtn, #q, .pbtn, .pact, video")]
       .filter((el) => el.offsetParent !== null || el === video);
   }
   function move(dir) {

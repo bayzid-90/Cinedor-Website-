@@ -6,6 +6,7 @@
 <title>Cinedor — Watch Movies, Series &amp; Anime</title>
 <meta name="description" content="Watch movies, web series and anime free on Cinedor — on your phone, PC, laptop or TV.">
 <meta name="theme-color" content="#0b0f1a">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,31 +34,35 @@
     <a href="#/music" data-tab="music">Music</a>
     <a href="#/explore" data-tab="explore">Explore</a>
     <a href="#/mylist" data-tab="mylist">My List</a>
-    <a href="#/me" data-tab="me">Me</a>
   </nav>
   <form class="search" id="searchForm" role="search">
-    <svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-    <input id="q" type="search" placeholder="Search movies, series, anime…" autocomplete="off" aria-label="Search">
+    <span class="sic" data-ic="search"></span>
+    <input id="q" type="search" placeholder="Search movies, series, anime" autocomplete="off" aria-label="Search">
   </form>
-  <a class="getapp" href="/app">Get the App</a>
+  <a class="mebtn" href="#/me" data-tab="me" aria-label="Me" data-ic="user"></a>
 </header>
 
 <main id="view" tabindex="-1"></main>
 
 <div class="player" id="player" hidden>
-  <div class="player-box">
-    <div class="player-bar">
-      <button class="pbtn" id="pClose" aria-label="Close player" data-ic="close"></button>
-      <div class="ptitle" id="pTitle"></div>
-      <select id="pSub" class="psel" aria-label="Subtitles" hidden></select>
-      <select id="pSpeed" class="psel" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-      <select id="pQuality" class="psel" aria-label="Quality"></select>
-      <button class="pbtn" id="pPip" aria-label="Picture in picture" data-ic="pip"></button>
-      <button class="pbtn" id="pDl" aria-label="Download" data-ic="download"></button>
-    </div>
+  <div class="ptop">
+    <button class="pbtn" id="pClose" aria-label="Back" data-ic="arrowl"></button>
+    <div class="ptitle" id="pTitle"></div>
+  </div>
+  <div class="pstage">
     <video id="video" controls playsinline preload="auto"></video>
     <div class="pmsg" id="pMsg" hidden></div>
   </div>
+  <div class="ptray">
+    <button class="pact" id="bQuality"><span class="aci" data-ic="hq"></span><small id="lQuality">Quality</small></button>
+    <button class="pact" id="bSub" hidden><span class="aci" data-ic="cc"></span><small id="lSub">Subtitle</small></button>
+    <button class="pact" id="bSpeed"><span class="aci" data-ic="speed"></span><small id="lSpeed">1×</small></button>
+    <button class="pact" id="pPip"><span class="aci" data-ic="pip"></span><small>Mini player</small></button>
+    <button class="pact" id="pDl"><span class="aci" data-ic="download"></span><small>Download</small></button>
+  </div>
+  <select id="pQuality" hidden aria-hidden="true"></select>
+  <select id="pSub" hidden aria-hidden="true"></select>
+  <select id="pSpeed" hidden aria-hidden="true"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
 </div>
 
 <div class="mbar" id="mbar" hidden>
@@ -70,6 +75,15 @@
   <button class="pbtn" id="mClose" aria-label="Close" data-ic="close"></button>
   <audio id="audio" preload="none"></audio>
 </div>
+
+<nav class="bnav" aria-label="Main">
+  <a href="#/" data-tab="home"><span data-ic="home"></span>Home</a>
+  <a href="#/kdrama" data-tab="kdrama"><span data-ic="heart"></span>K-Drama</a>
+  <a href="#/live" data-tab="live"><span data-ic="tv"></span>TV</a>
+  <a href="#/cdrama" data-tab="cdrama"><span data-ic="spark"></span>C-Drama</a>
+  <a href="#/anime" data-tab="anime"><span data-ic="star"></span>Anime</a>
+  <a href="#/me" data-tab="me"><span data-ic="user"></span>Me</a>
+</nav>
 
 <footer class="foot">
   <span>© Cinedor</span>
