@@ -38,6 +38,7 @@
   <form class="search" id="searchForm" role="search">
     <span class="sic" data-ic="search"></span>
     <input id="q" type="search" placeholder="Search movies, series, anime" autocomplete="off" aria-label="Search">
+    <button type="button" class="mic" id="mic" aria-label="Search by voice" data-ic="mic" hidden></button>
   </form>
   <a class="mebtn" href="#/me" data-tab="me" aria-label="Me" data-ic="user"></a>
 </header>
@@ -49,10 +50,12 @@
     <video id="video" playsinline preload="auto"></video>
     <div class="pspin" id="pSpin" hidden></div>
     <div class="pmsg" id="pMsg" hidden></div>
+    <div class="p2x" id="p2x" hidden><b>2×</b><span data-ic="ff"></span></div>
     <div class="pov" id="pOv">
       <div class="ptop">
         <button class="pbtn pback" id="pClose" aria-label="Back" data-ic="arrowl"></button>
         <div class="ptitle" id="pTitle"></div>
+        <button class="rbtn" id="pCast" aria-label="Cast to TV" data-ic="cast" hidden></button>
         <button class="rbtn" id="bSpeed" aria-label="Speed"><span data-ic="speed"></span><em id="lSpeed"></em></button>
         <button class="rbtn" id="pPip" aria-label="Mini player" data-ic="pip"></button>
         <button class="rbtn" id="pDl" aria-label="Download" data-ic="download"></button>
@@ -69,6 +72,7 @@
           <span class="plive" id="pLive" hidden>LIVE</span>
           <span class="pgap"></span>
           <button class="rbtn sm" id="pNext" aria-label="Next episode" data-ic="next" hidden></button>
+          <button class="rbtn sm" id="bAudio" aria-label="Audio language" data-ic="lang" hidden></button>
           <button class="rbtn sm" id="bSub" aria-label="Subtitles" data-ic="cc" hidden></button>
           <button class="rbtn sm wide" id="bQuality" aria-label="Quality"><span data-ic="hq"></span><em id="lQuality"></em></button>
           <button class="pbtn plain" id="pFull" aria-label="Full screen" data-ic="full"></button>

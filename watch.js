@@ -36,6 +36,18 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
   const cache = new Map();
+  /** Section names from the servers sometimes carry emoji: Cinedor shows plain text. */
+  const noEmoji = (t) => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B00}-\u{2BFF}]/gu, "").replace(/\s+/g, " ").trim();
+  /** Viewer settings (same choices as the app's Me → Settings). */
+  const SET_DEFAULT = { autoNext: true, sub: "English", subSize: "M", subBg: true, skip: 10, hold2x: true, lang: "Any", family: false };
+  const settings = () => Object.assign({}, SET_DEFAULT, store.get("cd_settings", {}));
+  const today = () => new Date().toISOString().slice(0, 10);
+  const remindOn = (it) => store.get("cd_remind", []).some((x) => x.src === it.src && x.id === it.id);
+  function toggleRemind(it) {
+    const list = store.get("cd_remind", []).filter((x) => !(x.src === it.src && x.id === it.id));
+    if (!remindOn(it)) list.unshift(it);
+    store.set("cd_remind", list.slice(0, 100));
+  }
 
   async function getJson(url, ms = 12000) {
     const hit = cache.get(url);
@@ -170,6 +182,7 @@
       poster: imgOf(s.cover) || imgOf(s.poster) || imgOf(o.image),
       backdrop: imgOf(o.image) || imgOf(s.stills) || imgOf(s.cover),
       year: String(s.releaseDate || s.year || "").slice(0, 4),
+      release: /^\d{4}-\d{2}-\d{2}/.test(String(s.releaseDate || "")) ? String(s.releaseDate).slice(0, 10) : "",
       rating: s.imdbRatingValue || "",
       kind: t === 2 ? "series" : t === 6 || /anime/i.test(s.genre || "") ? "anime" : "movie",
       genre: s.genre || "",
@@ -266,6 +279,15 @@
     arrowl: '<path d="M15 5l-7 7 7 7"/>',
     rew10: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4h4"/><text x="12.2" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text>',
     fwd10: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4v4h-4"/><text x="11.8" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text>',
+    cast: '<path d="M3 17a4 4 0 0 1 4 4M3 13a8 8 0 0 1 8 8M3 9a12 12 0 0 1 12 12"/><path d="M7 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/>',
+    ff: '<path d="M4 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor" stroke="none"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    ai: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4h4M12 8v4.5l3 2"/>',
+    trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/>',
     full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     fullx: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
@@ -308,6 +330,30 @@
       Array.from({ length: 8 }, () => '<div class="card"><div class="pic skel"></div></div>').join("") + "</div></section>").join("");
 
   // ---------- pages ----------
+  /** Home's "Live Now" channels and AniList's trending anime, loaded after the page shows. */
+  async function homeExtras() {
+    loadChannels().then((all) => {
+      const box = document.getElementById("liveNow");
+      if (!box || !all.length) return;
+      const pick = all.filter((c) => c.logo).slice(0, 16);
+      box.innerHTML = '<section class="row"><h3>' + ic("live", "red") + 'Live Now <a class="viewall" data-f href="#/live">View all</a></h3><div class="rail livetrack">' +
+        pick.map((c) => '<button class="tvc" data-f data-ch="' + esc(c.key) + '"><span class="logo"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(c.logo) + '"></span><small>' + esc(c.name) + "</small></button>").join("") + "</div></section>";
+      box.querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => playLive(all.find((c) => c.key === b.dataset.ch))));
+    }).catch(() => {});
+    try {
+      const query = "query{Page(perPage:20){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){id title{english romaji} coverImage{large} averageScore seasonYear}}}";
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query }) });
+      const j = await r.json();
+      const list = ((j.data && j.data.Page && j.data.Page.media) || []).filter((m) => m.coverImage && safeUrl(m.coverImage.large));
+      const box = document.getElementById("topAnime");
+      if (!box || !list.length) return;
+      box.innerHTML = '<section class="row"><h3>' + ic("flame") + 'Trending Anime</h3><div class="rail">' + list.map((m) => {
+        const t = m.title.english || m.title.romaji || "";
+        return '<a class="card" data-f href="#/search/' + enc(t) + '"><div class="pic"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(safeUrl(m.coverImage.large)) + '">' + (m.averageScore ? '<span class="badge">' + ic("star") + (m.averageScore / 10).toFixed(1) + "</span>" : "") + '</div><div class="t">' + esc(t) + "</div></a>";
+      }).join("") + "</div></section>";
+    } catch (e) { /* AniList busy */ }
+  }
+
   async function homePage() {
     view.innerHTML = skeletonRows();
     const [h1, tr, rk, h2, l2, cfg, up] = await Promise.all([
@@ -334,17 +380,23 @@
         .map(([h, i, l]) => '<a data-f href="#/' + h + '"><span class="aci">' + ic(i) + "</span>" + l + "</a>").join("") + "</nav>";
     html += rowHtml("Continue watching", cont);
     html += rowHtml("Top 10 Today", top10, true, "trophy");
+    html += '<div id="liveNow"></div>';
     html += rowHtml("Trending now", trending.slice(10), false, "flame");
+    html += rowHtml("Trending TV Series", trending.filter((x) => x.kind === "series"), false, "season");
+    html += '<section class="row"><h3>' + ic("grid") + 'Browse by category</h3><div class="cats">' + GENRES.map((g) => '<button class="chip" data-f data-cat="' + esc(g) + '">' + esc(g) + "</button>").join("") + "</div></section>";
+    html += '<div id="topAnime"></div>';
     html += rowHtml("New uploads", latest);
     html += rowHtml("Movies", s2all.filter((x) => x.kind === "movie"));
     html += rowHtml("Web Series", s2all.filter((x) => x.kind === "series"));
-    shelves.forEach((s) => { html += rowHtml(s.title, s.items); });
+    shelves.forEach((s) => { html += rowHtml(noEmoji(s.title), s.items); });
     if (!shelves.some((x) => /coming soon/i.test(x.title))) html += rowHtml("Coming Soon", s1Items(up), false, "calendar");
     html += '<div id="platforms"></div>';
     if (!heroItems.length && !shelves.length && !latest.length) html += '<p class="empty">Couldn’t reach the servers. Please try again in a moment.</p>';
     view.innerHTML = (cfg.maintenance && cfg.maintenance.enabled ? '<div class="notice">' + ic("tool") + esc(cfg.maintenance.message || "") + "</div>" : "") + html;
     startHero();
     showNotices(cfg);
+    view.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { explore.genre = b.dataset.cat; explore.type = "movies"; location.hash = "#/explore"; }));
+    homeExtras();
     // Streaming platforms (like the app's Netflix / Prime rows).
     const plats = [["Netflix", "Netflix"], ["PrimeVideo", "Prime Video"], ["Disney", "Disney+"], ["Hoichoi", "Hoichoi"], ["Zee5", "ZEE5"]];
     const lists = await Promise.all(plats.map(([k]) => Promise.all([1, 2, 3].map((pg) => safe(s1("platform", { platform: k, page: pg }))))));
@@ -658,34 +710,191 @@
   audio.addEventListener("timeupdate", () => { document.getElementById("mBar").style.width = (audio.duration ? (audio.currentTime / audio.duration) * 100 : 0) + "%"; });
 
   // ---------- Me ----------
-  async function mePage() {
+  // ---------- Me (same layout as the app: profile, quick tiles, menu) ----------
+  const AV_SHAPES = ["50%", "28%", "hex", "dia", "star", "leaf"];
+  const profile = () => Object.assign({ name: "Movie fan", av: 0 }, store.get("cd_profile", {}));
+  function avatarHtml(pr, size) {
+    const sh = AV_SHAPES[pr.av] || "50%";
+    const cls = /%/.test(sh) ? "" : " av-" + sh;
+    return '<span class="avatar' + cls + '" style="--s:' + size + "px" + (/%/.test(sh) ? ";--r:" + sh : "") + '">' + esc((pr.name.trim()[0] || "M").toUpperCase()) + "</span>";
+  }
+  async function mePage(sub) {
+    if (sub === "history") return historyPage();
+    if (sub === "settings") return settingsPage();
+    if (sub === "reminders") return remindersPage();
+    if (sub === "about") return aboutPage();
     const cfg = await getConfig();
-    const cont = store.get("cd_continue", []);
-    const set = store.get("cd_settings", { autoNext: true });
+    const pr = profile();
+    const st = settings();
+    const hist = store.get("cd_continue", []);
     const links = [];
     if (cfg.community && cfg.community.enabled) {
       if (cfg.community.buttonUrl) links.push([cfg.community.buttonUrl, cfg.community.buttonText || "Telegram", "send"]);
       if (cfg.community.secondaryUrl) links.push([cfg.community.secondaryUrl, cfg.community.secondaryText || "Facebook", "people"]);
     } else if (cfg.social && cfg.social.telegramGroup) links.push([cfg.social.telegramGroup, "Telegram Group", "send"]);
-    view.innerHTML = '<div class="page me"><h1>Me</h1>' +
-      '<div class="mecards">' +
-      '<a class="mecard" data-f href="#/mylist"><b>' + ic("bookmark") + 'My List</b><small>' + store.get("cd_list", []).length + " saved</small></a>" +
-      '<a class="mecard" data-f href="#/adult"><b>' + ic("lock") + '18+ Zone</b><small>PIN protected</small></a>' +
-      '<a class="mecard" data-f href="#/feedback"><b>' + ic("chat") + 'Feedback &amp; help</b><small>Report a problem, request a title</small></a>' +
-      '<a class="mecard" data-f href="/app"><b>' + ic("phone") + 'Get the App</b><small>Android &amp; TV · offline downloads</small></a>' +
-      '<a class="mecard" data-f href="/app#donate"><b>' + ic("heart") + 'Support Cinedor</b><small>Help keep it free</small></a>' +
-      links.filter(([u]) => safeUrl(u)).map(([u, l, i]) => '<a class="mecard" data-f target="_blank" rel="noopener noreferrer" href="' + esc(safeUrl(u)) + '"><b>' + ic(i) + esc(l) + "</b><small>Join the Cinedor family</small></a>").join("") +
+    const row = (href, icon, title, sub, ext) => '<a class="mrow" data-f href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : "") + '><span class="mic2">' + ic(icon) + "</span><span class=\"mtx\"><b>" + esc(title) + "</b><small>" + esc(sub) + "</small></span>" + ic("arrowl", "chev") + "</a>";
+    view.innerHTML = '<div class="page me">' +
+      '<div class="pcardx"><div class="pcard-av">' + avatarHtml(pr, 60) + '</div><div class="pcard-t"><b>' + esc(pr.name) + "</b><small>" + store.get("cd_list", []).length + " in My List · " + hist.length + ' watched</small></div><button class="chip" id="editProfile" data-f>' + ic("pen") + "Edit</button></div>" +
+      '<div class="mtiles">' +
+      '<a class="mtile" data-f href="#/explore"><span class="aci">' + ic("grid") + "</span><b>Explore</b><small>Find anything</small></a>" +
+      '<a class="mtile" data-f href="#/shorts"><span class="aci">' + ic("play") + "</span><b>Shorts</b><small>Quick clips</small></a>" +
+      '<a class="mtile" data-f href="#/mylist"><span class="aci">' + ic("bookmark") + "</span><b>My List</b><small>" + store.get("cd_list", []).length + " saved</small></a>" +
       "</div>" +
-      (cont.length ? '<div class="sec"><h4>Watch history <button class="link" id="clearHist" data-f>Clear</button></h4></div>' + rowHtml("", cont) : "") +
-      '<div class="sec"><h4>Settings</h4>' +
-      '<label class="toggle"><input type="checkbox" id="sAuto" data-f' + (set.autoNext !== false ? " checked" : "") + '> Play the next episode automatically</label>' +
-      '<label class="toggle">Subtitle language <select id="sSub" class="psel" data-f>' + ["Off", "English", "Bengali", "Hindi", "Arabic", "Indonesian", "Spanish"].map((l) => "<option" + ((set.sub || "English") === l ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
+      (hist.length ? '<div class="sec"><h4>Continue watching</h4></div>' + rowHtml("", hist.slice(0, 12)) : "") +
+      '<div class="menu">' +
+      row("#/mylist", "bookmark", "Library", "My List (" + store.get("cd_list", []).length + ")") +
+      row("#/me/history", "history", "Watch history", hist.length + " watched") +
+      row("#/me/reminders", "bell", "Reminders", store.get("cd_remind", []).length + " coming soon") +
+      (st.family ? "" : row("#/adult", "lock", "18+ Zone", "PIN protected")) +
+      row("#/feedback", "chat", "Feedback & help", "Report a problem or request a title") +
+      row("#/ai", "ai", "Cinedor Ai", "Can't find a movie? Ask the AI") +
+      row("#/music", "note", "Music", "Songs from Audius and Cinedor") +
+      "</div><div class=\"menu\">" +
+      row("#/me/settings", "gear", "Settings", "Player, subtitles & privacy") +
+      row("/app", "phone", "Get the App", "Android & TV · offline downloads") +
+      row("/app#donate", "heart", "Support Cinedor", "Help keep it free") +
+      links.filter(([u]) => safeUrl(u)).map(([u, l, i]) => row(safeUrl(u), i, l, "Join the Cinedor family", true)).join("") +
+      row("#/me/about", "shield", "About", "Cinedor · website & info") +
       "</div></div>";
-    const save = () => { set.autoNext = document.getElementById("sAuto").checked; set.sub = document.getElementById("sSub").value; store.set("cd_settings", set); };
-    document.getElementById("sAuto").onchange = save;
-    document.getElementById("sSub").onchange = save;
+    document.getElementById("editProfile").onclick = editProfile;
+  }
+  function editProfile() {
+    const pr = profile();
+    const box = document.createElement("div");
+    box.className = "sheet";
+    const draw = () => {
+      box.innerHTML = '<div class="sheet-box" role="dialog" aria-label="Edit profile"><div class="sheet-head"><b>Edit profile</b><button class="pbtn" data-f data-x aria-label="Close">' + ic("close") + "</button></div>" +
+        '<div class="pedit">' + avatarHtml(pr, 58) + '<label>Display name<input id="pName" data-f maxlength="24" value="' + esc(pr.name) + '"></label></div>' +
+        '<h5>Choose an avatar</h5><div class="avs">' + AV_SHAPES.map((_, i) => '<button class="avb' + (i === pr.av ? " on" : "") + '" data-f data-av="' + i + '">' + avatarHtml(Object.assign({}, pr, { av: i }), 52) + "</button>").join("") + "</div>" +
+        '<button class="btn play wide" data-f id="pSave">Save</button></div>';
+      box.querySelector("[data-x]").onclick = () => box.remove();
+      box.querySelectorAll("[data-av]").forEach((b) => (b.onclick = () => { pr.name = box.querySelector("#pName").value.trim() || pr.name; pr.av = Number(b.dataset.av); draw(); }));
+      box.querySelector("#pSave").onclick = () => { pr.name = (box.querySelector("#pName").value.trim() || "Movie fan").slice(0, 24); store.set("cd_profile", pr); box.remove(); mePage(); };
+    };
+    draw();
+    box.addEventListener("click", (e) => { if (e.target === box) box.remove(); });
+    document.body.appendChild(box);
+    box.querySelector("#pName").focus();
+  }
+  function subHead(title, extra) {
+    return '<div class="subhead"><a class="pbtn" data-f href="#/me" aria-label="Back">' + ic("arrowl") + "</a><h1>" + esc(title) + "</h1>" + (extra || "") + "</div>";
+  }
+  function historyPage() {
+    const hist = store.get("cd_continue", []);
+    const pos = store.get("cd_pos", {});
+    view.innerHTML = '<div class="page">' + subHead("Watch history", hist.length ? '<button class="chip danger" id="clearHist" data-f>' + ic("trash") + "Clear all</button>" : "") +
+      (hist.length ? '<div class="hlist">' + hist.map((it, i) => {
+        const p = Object.keys(pos).filter((k) => k.indexOf(it.src + ":" + it.id + ":") === 0).map((k) => pos[k]).sort((a, b) => b - a)[0] || 0;
+        return '<div class="hrow"><a class="hpic" data-f href="' + linkOf(it) + '">' + (it.poster ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + '</a><a class="htx" href="' + linkOf(it) + '"><b>' + esc(cleanName(it.title)) + "</b><small>" + esc([it.year, it.kind === "series" ? "Series" : it.kind === "anime" ? "Anime" : "Movie", p ? "Stopped at " + fmt(p) : ""].filter(Boolean).join(" · ")) + '</small></a><a class="chip" data-f href="' + linkOf(it) + '&play=1">' + ic("play") + 'Resume</a><button class="pbtn" data-f data-rm="' + i + '" aria-label="Remove">' + ic("close") + "</button></div>";
+      }).join("") + "</div>"
+        : '<div class="emptybox">' + ic("history") + "<b>No Watch History Yet</b><small>Start playing anything and your progress is saved here.</small></div>") + "</div>";
     const ch = document.getElementById("clearHist");
-    if (ch) ch.onclick = () => { store.set("cd_continue", []); store.set("cd_pos", {}); mePage(); };
+    if (ch) ch.onclick = () => { if (confirm("Clear watch history?")) { store.set("cd_continue", []); store.set("cd_pos", {}); historyPage(); } };
+    view.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const l = store.get("cd_continue", []); l.splice(Number(b.dataset.rm), 1); store.set("cd_continue", l); historyPage(); }));
+  }
+  function remindersPage() {
+    const list = store.get("cd_remind", []);
+    const t = today();
+    view.innerHTML = '<div class="page">' + subHead("Reminders") +
+      (list.length ? '<div class="hlist">' + list.map((it, i) => '<div class="hrow"><a class="hpic" data-f href="' + linkOf(it) + '">' + (it.poster ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(it.poster) + '">' : "") + '</a><a class="htx" href="' + linkOf(it) + '"><b>' + esc(cleanName(it.title)) + "</b><small>" + (it.release && it.release <= t ? "Out now · tap to watch" : "Coming " + esc(it.release || it.year || "soon")) + '</small></a><button class="pbtn" data-f data-rm="' + i + '" aria-label="Remove">' + ic("close") + "</button></div>").join("") + "</div>"
+        : '<div class="emptybox">' + ic("bell") + "<b>No Release Reminders</b><small>Open a Coming Soon title and tap “Remind me”.</small></div>") + "</div>";
+    view.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const l = store.get("cd_remind", []); l.splice(Number(b.dataset.rm), 1); store.set("cd_remind", l); remindersPage(); }));
+  }
+  function settingsPage() {
+    const st = settings();
+    const seg = (key, opts) => '<div class="seg" data-key="' + key + '">' + opts.map(([v, l]) => '<button class="' + (String(st[key]) === String(v) ? "on" : "") + '" data-f data-v="' + esc(String(v)) + '">' + esc(l) + "</button>").join("") + "</div>";
+    const tog = (key, title, sub) => '<label class="srow"><span><b>' + esc(title) + "</b><small>" + esc(sub) + '</small></span><input type="checkbox" class="sw" data-f data-key="' + key + '"' + (st[key] ? " checked" : "") + "></label>";
+    const blk = (title, sub, ctl) => '<div class="srow col"><span><b>' + esc(title) + "</b><small>" + esc(sub) + "</small></span>" + ctl + "</div>";
+    view.innerHTML = '<div class="page settings">' + subHead("Settings") +
+      "<h5>Player</h5><div class=\"menu\">" +
+      tog("autoNext", "Play next episode", "Starts the next episode when one ends") +
+      tog("hold2x", "Hold for 2× speed", "Press and hold the video to play at 2× speed") +
+      blk("Double-tap skip", "Seconds to jump when you double-tap a side", seg("skip", [[5, "5s"], [10, "10s"], [30, "30s"]])) +
+      blk("Preferred language", "Plays this audio first when a title has it", seg("lang", [["Any", "Any"], ["Hindi", "Hindi"], ["Bangla", "Bangla"], ["English", "English"], ["Tamil", "Tamil"]])) +
+      "</div><h5>Subtitles</h5><div class=\"menu\">" +
+      blk("Subtitle language", "Turned on by itself when available", seg("sub", [["Off", "Off"], ["English", "English"], ["Bengali", "Bangla"], ["Hindi", "Hindi"], ["Arabic", "Arabic"]])) +
+      blk("Subtitle size", "How big subtitles look on the video", seg("subSize", [["S", "S"], ["M", "M"], ["L", "L"], ["XL", "XL"]])) +
+      tog("subBg", "Subtitle background", "Dark box behind subtitles for easier reading") +
+      "</div><h5>Privacy</h5><div class=\"menu\">" +
+      tog("family", "Family-Safe Mode", "Hides the 18+ Zone on this device") +
+      '<button class="srow" data-f id="clrH"><span><b>Clear watch history</b><small>Remove Continue Watching and saved playback positions</small></span>' + ic("trash") + "</button>" +
+      '<button class="srow" data-f id="rst"><span><b>Reset settings</b><small>Back to Cinedor’s defaults</small></span>' + ic("history") + "</button>" +
+      "</div></div>";
+    const save = (k, v) => { const cur = store.get("cd_settings", {}); cur[k] = v; store.set("cd_settings", cur); };
+    view.querySelectorAll(".seg").forEach((g) => g.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      const v = b.dataset.v;
+      save(g.dataset.key, /^\d+$/.test(v) ? Number(v) : v);
+      g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    })));
+    view.querySelectorAll(".sw").forEach((c) => (c.onchange = () => save(c.dataset.key, c.checked)));
+    document.getElementById("clrH").onclick = () => { if (confirm("Clear watch history?")) { store.set("cd_continue", []); store.set("cd_pos", {}); } };
+    document.getElementById("rst").onclick = () => { if (confirm("Reset settings?")) { store.set("cd_settings", {}); settingsPage(); } };
+  }
+  async function aboutPage() {
+    const cfg = await getConfig();
+    view.innerHTML = '<div class="page about">' + subHead("About") +
+      '<div class="aboutbox"><img src="/assets/logo.png" alt="" width="84" height="84"><h2>Cinedor</h2><p class="note">Movies, series, anime, K-Drama, C-Drama, live TV and music, free. Same catalog as the Cinedor app.</p>' +
+      '<div class="chips"><a class="chip" data-f href="/app">' + ic("phone") + 'Get the App</a><a class="chip" data-f href="#/feedback">' + ic("chat") + "Feedback</a></div>" +
+      (cfg.latestVersion ? '<p class="note">Latest app version: ' + esc(String(cfg.latestVersion)) + "</p>" : "") +
+      '<p class="note">Your list, history and settings stay on this device only.</p></div></div>';
+  }
+
+  // ---------- Cinedor Ai (describe a film in your own words) ----------
+  const AI_URL = "https://fragrant-dust-19c9.khanbhai19u.workers.dev/ai";
+  const aiChat = [];
+  async function findTitles(q) {
+    const [a, b] = await Promise.all([safe(s1("search", { q })), safe(getJson(S2 + "/search?q=" + enc(q)))]);
+    return interleave(s1Items(a), s2Items(b));
+  }
+  function aiPage() {
+    view.innerHTML = '<div class="page ai"><div class="subhead"><a class="pbtn" data-f href="#/me" aria-label="Back">' + ic("arrowl") + '</a><h1><span class="aimark">' + ic("ai") + "</span>Cinedor Ai</h1></div>" +
+      '<div class="aichat" id="aiChat"></div>' +
+      '<form class="aibar" id="aiForm"><input id="aiQ" data-f maxlength="600" autocomplete="off" placeholder="Describe a movie or series… (Bangla, Banglish or English)"><button class="pplay sm" data-f aria-label="Send">' + ic("send") + "</button></form></div>";
+    const box = document.getElementById("aiChat");
+    const draw = () => {
+      box.innerHTML = (aiChat.length ? "" : '<div class="emptybox">' + ic("ai") + "<b>Can’t remember the name?</b><small>Tell Cinedor Ai what you remember: the story, an actor, a scene. It finds it in Cinedor.</small></div>") +
+        aiChat.map((m) => '<div class="bub ' + (m.me ? "me" : "ai") + '">' + (m.wait ? '<span class="dots"><i></i><i></i><i></i></span>' : esc(m.text)) +
+          (m.items && m.items.length ? '<div class="aires">' + m.items.map((it) => cardHtml(it)).join("") + "</div>" : "") + "</div>").join("");
+      box.scrollTop = box.scrollHeight;
+      window.scrollTo(0, document.body.scrollHeight);
+    };
+    draw();
+    document.getElementById("aiForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiQ");
+      const text = inp.value.trim();
+      if (!text || aiChat.some((m) => m.wait)) return;
+      inp.value = "";
+      aiChat.push({ me: true, text });
+      const wait = { wait: true };
+      aiChat.push(wait);
+      draw();
+      let reply = "", items = [];
+      try {
+        const a = await fbToken();
+        if (!a) throw new Error("Sign-in failed. Check your internet.");
+        const hist = store.get("cd_continue", []).slice(0, 10).map((x) => cleanName(x.title)).join(", ");
+        const msgs = [];
+        if (hist) msgs.push({ role: "user", content: "(Background about me, not a question. Use it when I ask for suggestions or about my history.) I watched: " + hist }, { role: "assistant", content: "ঠিক আছে, আপনার দেখা মুভিগুলো মনে রাখলাম।" });
+        aiChat.filter((m) => !m.wait).slice(-8).forEach((m) => msgs.push({ role: m.me ? "user" : "assistant", content: m.text }));
+        const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.tok }, body: JSON.stringify({ messages: msgs }) });
+        const j = await r.json().catch(() => ({}));
+        if (!j.ok) throw new Error(j.error || "Cinedor Ai is busy. Try again.");
+        reply = j.reply || "";
+        const qs = [...new Set([].concat(j.titles || [], j.keywords || []).map((t) => String(t).replace(/\s*\(\d{4}\)\s*$/, "").trim()).filter((t) => t.length > 1))].slice(0, 6);
+        const found = await Promise.all(qs.map((q) => findTitles(q).catch(() => [])));
+        const seen = new Set();
+        found.forEach((list, i) => {
+          const nq = norm(qs[i]);
+          const hit = list.find((it) => norm(it.title).indexOf(nq) >= 0 || nq.indexOf(norm(cleanName(it.title))) >= 0) || list[0];
+          if (hit && !seen.has(hit.src + hit.id)) { seen.add(hit.src + hit.id); items.push(hit); }
+        });
+      } catch (err) { reply = String((err && err.message) || "Cinedor Ai is busy. Try again."); }
+      const i = aiChat.indexOf(wait);
+      if (i >= 0) aiChat.splice(i, 1, { text: reply || "Sorry, I couldn’t find it. Tell me a little more?", items });
+      if (document.getElementById("aiChat")) draw();
+    };
+    document.getElementById("aiQ").focus();
   }
 
   // ---------- 18+ Zone (PIN) ----------
@@ -710,6 +919,7 @@
     document.addEventListener("keydown", keys, true);
   }
   function adultPage() {
+    if (settings().family) { view.innerHTML = '<div class="page">' + subHead("18+ Zone") + '<div class="emptybox">' + ic("shield") + '<b>Family-Safe Mode is on</b><small>Turn it off in Me → Settings to open the 18+ Zone.</small></div></div>'; return; }
     const lock = store.get("cd_pin", null);
     const unlocked = (() => { try { return sessionStorage.getItem("cd_adult") === "1"; } catch (e) { return false; } })();
     if (unlocked && lock) return adultList();
@@ -929,6 +1139,7 @@
     current = d;
     renderDetail();
     if (d.item.src === "s2") loadVersions(d);
+    if (qs.get("play") === "1") play(d.se, d.ep);
   }
 
   async function s1Detail(id, path, name) {
@@ -993,6 +1204,7 @@
     if (base.length < 2) return;
     const r = await getJson(S2 + "/search?q=" + enc(base));
     const vs = s2Items(r).filter((x) => x.path !== d.item.path && norm(x.title.replace(/\s*[\[(].*$/, "")) === norm(base));
+    d.versions = vs;
     if (current !== d || !vs.length) return;
     const el = document.getElementById("versions");
     if (el) el.innerHTML = '<h4>Other versions</h4><div class="chips">' +
@@ -1061,6 +1273,7 @@
       act("dl", "download", "Download", false, true),
       act("list", inList ? "check" : "plus", "My List", inList),
       act("share", "share", "Share"),
+      it.release && it.release > today() ? act("remind", "calendar", remindOn(it) ? "Reminder on" : "Remind me", remindOn(it)) : "",
       d.trailer ? act("trailer", "film", "Trailer") : "",
       d.dubs && d.dubs.length > 1 ? act("audio", "lang", "Language", d.panel === "audio") : "",
       d.seasons.length > 1 ? act("season", "season", "Season", d.panel === "season") : "",
@@ -1112,6 +1325,7 @@
     });
     loadExtras(d);
     on("dl", () => openDownloads(d.se, d.ep));
+    on("remind", () => { toggleRemind(it); renderDetail(); });
     on("list", () => {
       const list = store.get("cd_list", []).filter((x) => !(x.src === it.src && x.id === it.id));
       if (!inList) list.unshift(it);
@@ -1174,6 +1388,15 @@
   async function play(se, ep) {
     const d = current;
     const it = d.item;
+    // Preferred audio language (Me → Settings): open that dub instead, once per title.
+    const want = settings().lang;
+    if (want && want !== "Any" && it.src === "s1" && d.dubs && d.dubs.length > 1 && !d.langTried) {
+      d.langTried = true;
+      const has = (x) => new RegExp(want === "Bangla" ? "bangla|bengali" : want, "i").test(x.name || "");
+      const mine = d.dubs.find((x) => x.id === it.id);
+      const pick = d.dubs.find(has);
+      if (pick && pick.id !== it.id && !(mine && has(mine))) { location.hash = "#/t/s1/" + enc(pick.id) + "?p=" + enc(pick.path) + "&n=" + enc(it.title) + "&play=1"; return; }
+    }
     openPlayer(it.title + (d.seasons.length ? " · S" + se + " E" + ep : ""));
     pMsg.hidden = true; $("pSpin").hidden = false;
     const labels = new Set();
@@ -1299,7 +1522,7 @@
     caps = list;
     pSub.innerHTML = '<option value="-1">CC Off</option>' + list.map((c, i) => '<option value="' + i + '">' + esc(c.label) + "</option>").join("");
     document.getElementById("bSub").hidden = !list.length;
-    const want = (store.get("cd_settings", {}).sub || "English").toLowerCase();
+    const want = (settings().sub || "English").toLowerCase();
     const i = want === "off" ? -1 : list.findIndex((c) => c.label.toLowerCase().indexOf(want) >= 0);
     pSub.value = String(i);
     showSub(i);
@@ -1362,6 +1585,7 @@
     $("pLive").hidden = !live;
     player.classList.toggle("islive", live);
     $("pNext").hidden = !nextEp();
+    $("bAudio").hidden = audioChoices().length < 2;
   }
   $("bQuality").onclick = () => pickFrom(pQuality, "Video quality");
   $("bSub").onclick = () => pickFrom(pSub, "Subtitles");
@@ -1389,13 +1613,71 @@
   function flash(n) {
     const f = document.createElement("div");
     f.className = "pflash " + (n < 0 ? "l" : "r");
-    f.innerHTML = ic(n < 0 ? "rew10" : "fwd10") + "<small>" + (n < 0 ? "-" : "+") + Math.abs(n) + "s</small>";
+    f.innerHTML = skipIc(n < 0 ? "rew10" : "fwd10") + "<small>" + (n < 0 ? "-" : "+") + Math.abs(n) + "s</small>";
     $("pStage").appendChild(f);
     setTimeout(() => f.remove(), 650);
   }
   $("pPlay").onclick = togglePlay;
-  $("pBack10").onclick = () => seekBy(-10);
-  $("pFwd10").onclick = () => seekBy(10);
+  const skipSec = () => [5, 10, 30].indexOf(Number(settings().skip)) >= 0 ? Number(settings().skip) : 10;
+  const skipIc = (name) => ic(name).replace(">10<", ">" + skipSec() + "<");
+  $("pBack10").onclick = () => seekBy(-skipSec());
+  $("pFwd10").onclick = () => seekBy(skipSec());
+  /** Settings that change how the player looks (subtitle size / background, skip length). */
+  function applyPlayerSettings() {
+    const st = settings();
+    player.classList.remove("cue-S", "cue-M", "cue-L", "cue-XL");
+    player.classList.add("cue-" + (["S", "M", "L", "XL"].indexOf(st.subSize) >= 0 ? st.subSize : "M"));
+    player.classList.toggle("cue-bg", st.subBg !== false);
+    $("pBack10").innerHTML = skipIc("rew10");
+    $("pFwd10").innerHTML = skipIc("fwd10");
+    $("pBack10").setAttribute("aria-label", "Back " + skipSec() + " seconds");
+    $("pFwd10").setAttribute("aria-label", "Forward " + skipSec() + " seconds");
+  }
+  // Press and hold the picture: 2× speed while held (like the app).
+  let holdT = null, held = false;
+  $("pOv").addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button, .pseek") || !settings().hold2x || !playing || playing.live || video.paused) return;
+    holdT = setTimeout(() => { held = true; video.playbackRate = 2; $("p2x").hidden = false; player.classList.remove("ui"); }, 550);
+  });
+  const endHold = () => {
+    clearTimeout(holdT);
+    if (!held) return;
+    setTimeout(() => { held = false; }, 50);
+    video.playbackRate = Number(pSpeed.value) || 1;
+    $("p2x").hidden = true;
+  };
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => $("pOv").addEventListener(ev, endHold));
+  $("pOv").addEventListener("contextmenu", (e) => e.preventDefault());
+  // Cast to a TV (Chrome's Remote Playback, where the browser has it).
+  if (video.remote && typeof video.remote.prompt === "function" && !/iPhone|iPad/.test(navigator.userAgent)) {
+    $("pCast").hidden = false;
+    $("pCast").onclick = () => { video.remote.prompt().catch(() => { pMsg.hidden = false; pMsg.style.color = ""; pMsg.textContent = "No TV found nearby. Make sure your TV and phone are on the same Wi-Fi."; setTimeout(() => { pMsg.hidden = true; }, 3500); }); };
+  }
+  // Audio language: other dubbed versions of the same title.
+  function audioChoices() {
+    if (!playing || playing.live || playing.trailer || !current) return [];
+    const it = current.item;
+    if (it.src === "s1") return (current.dubs || []).map((x) => ({ name: x.name, on: x.id === it.id, href: "#/t/s1/" + enc(x.id) + "?p=" + enc(x.path) + "&n=" + enc(it.title) + "&play=1" }));
+    const vs = current.versions || [];
+    if (!vs.length) return [];
+    return [{ name: tagOf(it.title) || "This version", on: true, href: "" }].concat(vs.slice(0, 12).map((v) => ({ name: tagOf(v.title) || cleanName(v.title), on: false, href: "#/t/s2/" + enc(v.path) + "?n=" + enc(v.title) + "&play=1" })));
+  }
+  $("bAudio").onclick = () => {
+    const list = audioChoices();
+    if (list.length < 2) return;
+    const box = document.createElement("div");
+    box.className = "ppanel";
+    box.innerHTML = '<div class="ppanel-in" role="dialog" aria-label="Audio language"><b class="ppanel-t">Audio language</b><div class="pcards">' +
+      list.map((x, i) => '<button class="pcard' + (x.on ? " on" : "") + '" data-f data-i="' + i + '"><span>' + (x.on ? ic("check") : "") + esc(x.name.slice(0, 28)) + "</span><small>" + (x.on ? "Playing" : "Audio") + "</small></button>").join("") +
+      '</div><button class="pbtn pclose" data-f aria-label="Close">' + ic("close") + "</button></div>";
+    player.appendChild(box);
+    const close = () => { box.remove(); poke(); };
+    box.querySelector(".pclose").onclick = close;
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.classList.contains("ppanel-in")) close(); });
+    box.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { const x = list[Number(b.dataset.i)]; close(); if (x.href) location.hash = x.href; }));
+    (box.querySelector(".pcard.on") || box.querySelector(".pcard")).focus();
+    showUi(true);
+  };
   video.addEventListener("play", () => { setPlayIcon(); poke(); });
   video.addEventListener("pause", () => { setPlayIcon(); showUi(true); });
   video.addEventListener("waiting", () => { $("pSpin").hidden = false; });
@@ -1407,10 +1689,11 @@
     if (e.target.closest("button, .pseek")) return;
     const now = Date.now();
     const r = $("pOv").getBoundingClientRect();
-    const side = e.clientX < r.left + r.width * 0.35 ? -10 : e.clientX > r.left + r.width * 0.65 ? 10 : 0;
+    const side = e.clientX < r.left + r.width * 0.35 ? -skipSec() : e.clientX > r.left + r.width * 0.65 ? skipSec() : 0;
     if (now - lastTap < 300 && side) { clearTimeout(tapT); lastTap = 0; seekBy(side); return; }
     lastTap = now;
     clearTimeout(tapT);
+    if (held) return;
     tapT = setTimeout(() => { if (player.classList.contains("ui")) { if (!video.paused) player.classList.remove("ui"); } else poke(); }, side ? 260 : 0);
   });
   player.addEventListener("mousemove", () => { if (matchMedia("(hover: hover)").matches) poke(); });
@@ -1496,7 +1779,7 @@
   });
   // Next episode when one ends.
   video.addEventListener("ended", () => {
-    if (!playing || playing.live || playing.trailer || store.get("cd_settings", {}).autoNext === false) return;
+    if (!playing || playing.live || playing.trailer || settings().autoNext === false) return;
     const n = nextEp();
     if (n) { current.se = n.se; current.ep = n.ep; play(n.se, n.ep); }
   });
@@ -1532,7 +1815,7 @@
     player.hidden = false;
     player.querySelectorAll(".ppanel").forEach((x) => x.remove());
     paintSeek(0); $("pBuf").style.width = "0"; $("pCur").textContent = "0:00"; $("pDur").textContent = "";
-    setPlayIcon(); showUi(true);
+    setPlayIcon(); applyPlayerSettings(); showUi(true);
     document.body.style.overflow = "hidden";
     setTimeout(() => video.focus(), 50);
   }
@@ -1551,6 +1834,23 @@
   }
   document.getElementById("pClose").onclick = closePlayer;
   document.getElementById("pDl").onclick = () => { if (playing && !playing.live && current) { video.pause(); openDownloads(playing.se, playing.ep); } };
+
+  // ---------- voice search (where the browser can listen) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const mic = document.getElementById("mic");
+    mic.hidden = false;
+    mic.onclick = () => {
+      const rec = new SR();
+      rec.lang = navigator.language && /^bn/.test(navigator.language) ? "bn-BD" : "en-US";
+      rec.interimResults = false;
+      mic.classList.add("on");
+      rec.onresult = (e) => { const t = e.results[0][0].transcript.trim(); if (t) { q.value = t; location.hash = "#/search/" + enc(t); } };
+      rec.onend = () => mic.classList.remove("on");
+      rec.onerror = () => mic.classList.remove("on");
+      try { rec.start(); } catch (e) { mic.classList.remove("on"); }
+    };
+  }
 
   // ---------- search box ----------
   const q = document.getElementById("q");
@@ -1574,7 +1874,7 @@
     const [path, query] = h.split("?");
     const parts = path.split("/").filter(Boolean);
     const tab = parts[0] || "home";
-    document.querySelectorAll("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab || (a.dataset.tab === "me" && (tab === "adult" || tab === "feedback"))));
+    document.querySelectorAll("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab || (a.dataset.tab === "me" && (tab === "adult" || tab === "feedback" || tab === "ai"))));
     window.scrollTo(0, 0);
     if (tab !== "search" && document.activeElement !== q) q.value = "";
     if (!parts.length) homePage();
@@ -1582,7 +1882,8 @@
     else if (tab === "explore") explorePage();
     else if (tab === "shorts") shortsPage();
     else if (tab === "music") musicPage();
-    else if (tab === "me") mePage();
+    else if (tab === "me") mePage(parts[1]);
+    else if (tab === "ai") aiPage();
     else if (tab === "adult") adultPage();
     else if (tab === "feedback") feedbackPage();
     else if (tab === "mylist") myListPage();
