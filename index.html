@@ -45,24 +45,40 @@
 <main id="view" tabindex="-1"></main>
 
 <div class="player" id="player" hidden>
-  <div class="ptop">
-    <button class="pbtn" id="pClose" aria-label="Back" data-ic="arrowl"></button>
-    <div class="ptitle" id="pTitle"></div>
-  </div>
-  <div class="pstage">
-    <video id="video" controls playsinline preload="auto"></video>
+  <div class="pstage" id="pStage">
+    <video id="video" playsinline preload="auto"></video>
+    <div class="pspin" id="pSpin" hidden></div>
     <div class="pmsg" id="pMsg" hidden></div>
-  </div>
-  <div class="ptray">
-    <button class="pact" id="bQuality"><span class="aci" data-ic="hq"></span><small id="lQuality">Quality</small></button>
-    <button class="pact" id="bSub" hidden><span class="aci" data-ic="cc"></span><small id="lSub">Subtitle</small></button>
-    <button class="pact" id="bSpeed"><span class="aci" data-ic="speed"></span><small id="lSpeed">1×</small></button>
-    <button class="pact" id="pPip"><span class="aci" data-ic="pip"></span><small>Mini player</small></button>
-    <button class="pact" id="pDl"><span class="aci" data-ic="download"></span><small>Download</small></button>
+    <div class="pov" id="pOv">
+      <div class="ptop">
+        <button class="pbtn pback" id="pClose" aria-label="Back" data-ic="arrowl"></button>
+        <div class="ptitle" id="pTitle"></div>
+        <button class="rbtn" id="bSpeed" aria-label="Speed"><span data-ic="speed"></span><em id="lSpeed"></em></button>
+        <button class="rbtn" id="pPip" aria-label="Mini player" data-ic="pip"></button>
+        <button class="rbtn" id="pDl" aria-label="Download" data-ic="download"></button>
+      </div>
+      <div class="pmid" id="pMid">
+        <button class="rbtn side" id="pBack10" aria-label="Back 10 seconds" data-ic="rew10"></button>
+        <button class="pplay" id="pPlay" aria-label="Play or pause" data-ic="pause"></button>
+        <button class="rbtn side" id="pFwd10" aria-label="Forward 10 seconds" data-ic="fwd10"></button>
+      </div>
+      <div class="pbot">
+        <div class="pseek" id="pSeek" role="slider" aria-label="Seek" tabindex="0"><i class="pbuf" id="pBuf"></i><i class="pdone" id="pDone"></i><b class="pthumb" id="pThumb"></b><span class="pbub" id="pBub" hidden></span></div>
+        <div class="prow">
+          <span class="ptime"><b id="pCur">0:00</b><span id="pDur"> / 0:00</span></span>
+          <span class="plive" id="pLive" hidden>LIVE</span>
+          <span class="pgap"></span>
+          <button class="rbtn sm" id="pNext" aria-label="Next episode" data-ic="next" hidden></button>
+          <button class="rbtn sm" id="bSub" aria-label="Subtitles" data-ic="cc" hidden></button>
+          <button class="rbtn sm wide" id="bQuality" aria-label="Quality"><span data-ic="hq"></span><em id="lQuality"></em></button>
+          <button class="pbtn plain" id="pFull" aria-label="Full screen" data-ic="full"></button>
+        </div>
+      </div>
+    </div>
   </div>
   <select id="pQuality" hidden aria-hidden="true"></select>
   <select id="pSub" hidden aria-hidden="true"></select>
-  <select id="pSpeed" hidden aria-hidden="true"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+  <select id="pSpeed" hidden aria-hidden="true"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
 </div>
 
 <div class="mbar" id="mbar" hidden>

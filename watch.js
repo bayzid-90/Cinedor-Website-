@@ -264,6 +264,10 @@
     season: '<rect x="6" y="3" width="15" height="13" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/><path d="M11.5 7v5l4-2.5z" fill="currentColor"/>',
     list: '<path d="M4 6h12M4 11h12M4 16h7M15 15v5l4-2.5z"/>',
     arrowl: '<path d="M15 5l-7 7 7 7"/>',
+    rew10: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4v4h4"/><text x="12.2" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text>',
+    fwd10: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 4v4h-4"/><text x="11.8" y="15.4" font-size="7.4" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text>',
+    full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    fullx: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   };
@@ -1097,7 +1101,7 @@
     document.getElementById("playBtn").onclick = () => play(d.se, d.ep);
     on("trailer", () => {
       openPlayer(it.title + " · Trailer");
-      playing = { key: "trailer", options: [{ url: d.trailer, ref: S1_REFERER, label: "Trailer" }], live: true };
+      playing = { key: "trailer", options: [{ url: d.trailer, ref: S1_REFERER, label: "Trailer" }], trailer: true };
       pQuality.innerHTML = '<option value="0">Trailer</option>';
       setSubs([]);
       load(playing.options[0], 0, 9);
@@ -1171,13 +1175,13 @@
     const d = current;
     const it = d.item;
     openPlayer(it.title + (d.seasons.length ? " · S" + se + " E" + ep : ""));
-    pMsg.hidden = false; pMsg.textContent = "Loading…"; pMsg.style.color = "";
+    pMsg.hidden = true; $("pSpin").hidden = false;
     const labels = new Set();
     const found = await streamOptions(d, se, ep);
     setSubs(found.captions || []);
     const options = found.sort((a, b) => qNum(b.label) - qNum(a.label))
       .filter((o) => !labels.has(o.label) && labels.add(o.label));
-    if (!options.length) { pMsg.style.color = "#fecaca"; pMsg.textContent = "No video found for this one right now. Try another version or come back later."; return; }
+    if (!options.length) { $("pSpin").hidden = true; pMsg.style.color = "#fecaca"; pMsg.textContent = "No video found for this one right now. Try another version or come back later."; return; }
     const key = it.src + ":" + it.id + ":" + se + ":" + ep;
     playing = { key, options, item: it, se, ep };
     pQuality.innerHTML = options.map((o, i) => '<option value="' + i + '">' + esc(o.label) + "</option>").join("");
@@ -1194,20 +1198,73 @@
     store.set("cd_continue", cont.slice(0, 30));
   }
 
+  /** The same film / episode on Server 2, found by its name (and year). */
+  async function s2Twin(it, se, ep) {
+    const base = (t) => norm(cleanName(t).replace(/\s+S\d{1,2}\b.*$/i, "").replace(/\s+season\s*\d+.*$/i, ""));
+    const name = cleanName(it.title).replace(/\s+S\d{1,2}\b.*$/i, "").trim();
+    if (name.length < 2) return [];
+    const r = await safe(getJson(S2 + "/search?q=" + enc(name), 12000));
+    let cands = s2Items(r).filter((x) => base(x.title) === base(it.title) && (!it.year || !x.year || x.year === String(it.year)));
+    if (se) {
+      const re = new RegExp("\\bS0?" + se + "\\b|season\\s*0?" + se + "\\b", "i");
+      cands = cands.filter((x) => re.test(x.title)).concat(cands.filter((x) => !re.test(x.title)));
+    }
+    for (const c of cands.slice(0, 3)) {
+      const d2 = await safe(s2Detail(c.path));
+      if (!d2) continue;
+      if (se && d2.seasons.length && !d2.seasons.some((x) => x.se === se)) {
+        // A season-only listing ("… S05") numbers its season 1.
+        if (d2.seasons.length !== 1) continue;
+        se = d2.seasons[0].se;
+      }
+      const opts = await safe(streamOptions(d2, se, ep));
+      if (opts && opts.length) return opts;
+    }
+    return [];
+  }
+  async function useTwin(p, at) {
+    pMsg.hidden = false; pMsg.style.color = ""; pMsg.textContent = "Switching to Server 2…";
+    $("pSpin").hidden = false;
+    const found = await s2Twin(p.item, p.se, p.ep);
+    if (playing !== p) return;
+    const labels = new Set();
+    const opts = found.sort((a, b) => qNum(b.label) - qNum(a.label)).filter((o) => !labels.has(o.label) && labels.add(o.label));
+    if (!opts.length) {
+      // Nothing on Server 2: go on with Server 1's other qualities.
+      const i = Number(pQuality.value);
+      if (i + 1 < p.options.length) { pQuality.value = String(i + 1); load(p.options[i + 1], at, 1); return; }
+      $("pSpin").hidden = true;
+      pMsg.style.color = "#fecaca";
+      pMsg.textContent = "This video won’t play right now. Please try again in a little while.";
+      return;
+    }
+    p.options = opts;
+    pQuality.innerHTML = opts.map((o, i) => '<option value="' + i + '">' + esc(o.label) + "</option>").join("");
+    let start = opts.findIndex((o) => /auto/i.test(o.label));
+    if (start < 0) start = opts.findIndex((o) => qNum(o.label) <= 1080);
+    if (start < 0) start = 0;
+    pQuality.value = String(start);
+    load(opts[start], at, 0);
+  }
+
   function load(opt, at, tries, direct) {
     pMsg.hidden = true;
+    syncTray();
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute("src");
     const fail = () => {
       // HLS through the relay failed: try the host directly once.
       if (opt.hls && !direct && !opt.mustRelay && window.Hls && Hls.isSupported()) { load(opt, at, tries, true); return; }
       if (opt.hls && direct === true && playing && playing.live && !opt.triedRelay) { opt.triedRelay = true; load(opt, at, tries, false); return; }
+      // Server 1's video host refuses many browsers: play the same title from Server 2 instead.
+      if (playing && playing.item && playing.item.src === "s1" && !playing.twin) { playing.twin = true; useTwin(playing, at); return; }
       // Try the next quality when one doesn't play.
       const i = Number(pQuality.value);
       if (playing && i + 1 < playing.options.length && tries < 4) {
         pQuality.value = String(i + 1);
         load(playing.options[i + 1], video.currentTime || at, tries + 1);
       } else {
+        $("pSpin").hidden = true;
         pMsg.hidden = false; pMsg.style.color = "#fecaca";
         pMsg.textContent = "This video won’t play right now. Please try another quality or version.";
       }
@@ -1274,36 +1331,162 @@
   if (!document.pictureInPictureEnabled) pPip.hidden = true;
   pPip.onclick = () => { (document.pictureInPictureElement ? document.exitPictureInPicture() : video.requestPictureInPicture()).catch(() => {}); };
 
-  /** Quality / Subtitle / Speed open a small list (like the app), not a browser drop-down. */
+  /** Quality / Subtitle / Speed: a dimmed panel over the video with option cards, like the app. */
   function pickFrom(sel, title) {
     const box = document.createElement("div");
-    box.className = "sheet";
-    box.innerHTML = '<div class="sheet-box" role="dialog" aria-label="' + esc(title) + '"><div class="sheet-head"><b>' + esc(title) + '</b><button class="pbtn" data-f aria-label="Close">' + ic("close") + "</button></div>" +
-      '<div class="chips">' + [...sel.options].map((o) => '<button class="chip' + (o.value === sel.value ? " on" : "") + '" data-f data-v="' + esc(o.value) + '">' + esc(o.textContent) + "</button>").join("") + "</div></div>";
+    box.className = "ppanel";
+    const sub = (o) => sel === pQuality ? (/auto/i.test(o.textContent) ? "Best for your internet" : qNum(o.textContent) >= 1080 ? "Full HD" : qNum(o.textContent) >= 720 ? "HD" : "Saves data")
+      : sel === pSub ? (o.value === "-1" ? "No subtitles" : "Subtitle") : (o.value === "1" ? "Normal speed" : "Speed");
+    box.innerHTML = '<div class="ppanel-in" role="dialog" aria-label="' + esc(title) + '"><b class="ppanel-t">' + esc(title) + '</b><div class="pcards">' +
+      [...sel.options].map((o) => '<button class="pcard' + (o.value === sel.value ? " on" : "") + '" data-f data-v="' + esc(o.value) + '">' +
+        '<span>' + (o.value === sel.value ? ic("check") : "") + esc(o.textContent) + "</span><small>" + esc(sub(o)) + "</small></button>").join("") +
+      '</div><button class="pbtn pclose" data-f aria-label="Close">' + ic("close") + "</button></div>";
     player.appendChild(box);
-    const close = () => box.remove();
-    box.querySelector(".pbtn").onclick = close;
-    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    const close = () => { box.remove(); poke(); };
+    box.querySelector(".pclose").onclick = close;
+    box.addEventListener("click", (e) => { if (e.target === box || e.target.classList.contains("ppanel-in")) close(); });
     box.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event("change")); close(); syncTray(); }));
-    (box.querySelector(".chip.on") || box.querySelector(".chip")).focus();
+    (box.querySelector(".pcard.on") || box.querySelector(".pcard")).focus();
+    showUi(true);
   }
   const optText = (sel) => (sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "");
+  const $ = (id) => document.getElementById(id);
   function syncTray() {
-    document.getElementById("lQuality").textContent = optText(pQuality) || "Quality";
-    document.getElementById("lSub").textContent = Number(pSub.value) >= 0 ? optText(pSub) : "Subtitle";
-    document.getElementById("lSpeed").textContent = optText(pSpeed);
-    document.getElementById("bQuality").hidden = pQuality.options.length < 2;
-    document.getElementById("pDl").hidden = !!(playing && playing.live);
+    $("lQuality").textContent = optText(pQuality) || "HD";
+    $("lSpeed").textContent = pSpeed.value === "1" ? "" : optText(pSpeed);
+    $("bSpeed").classList.toggle("on", pSpeed.value !== "1");
+    $("bSub").classList.toggle("on", Number(pSub.value) >= 0);
+    $("bQuality").hidden = pQuality.options.length < 2;
+    const live = !!(playing && playing.live);
+    $("pDl").hidden = live || !playing || !!playing.trailer;
+    $("pLive").hidden = !live;
+    player.classList.toggle("islive", live);
+    $("pNext").hidden = !nextEp();
   }
-  setInterval(() => { if (!player.hidden) syncTray(); }, 700);
-  document.getElementById("bQuality").onclick = () => pickFrom(pQuality, "Quality");
-  document.getElementById("bSub").onclick = () => pickFrom(pSub, "Subtitle");
-  document.getElementById("bSpeed").onclick = () => pickFrom(pSpeed, "Speed");
+  $("bQuality").onclick = () => pickFrom(pQuality, "Video quality");
+  $("bSub").onclick = () => pickFrom(pSub, "Subtitles");
+  $("bSpeed").onclick = () => pickFrom(pSpeed, "Playback speed");
+
+  // ---------- player controls (app style) ----------
+  const fmt = (t) => {
+    t = Math.max(0, Math.floor(t || 0));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = String(t % 60).padStart(2, "0");
+    return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x;
+  };
+  let hideT = null;
+  function showUi(stay) {
+    player.classList.add("ui");
+    clearTimeout(hideT);
+    if (!stay && !video.paused) hideT = setTimeout(() => { if (!player.querySelector(".ppanel") && !scrub) player.classList.remove("ui"); }, 3200);
+  }
+  const poke = () => showUi(false);
+  function setPlayIcon() {
+    $("pPlay").innerHTML = ic(video.paused ? "play" : "pause");
+    $("pPlay").setAttribute("aria-label", video.paused ? "Play" : "Pause");
+  }
+  const togglePlay = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); poke(); };
+  const seekBy = (n) => { if (!playing || playing.live || !isFinite(video.duration)) return; video.currentTime = Math.max(0, Math.min(video.duration - 1, video.currentTime + n)); poke(); flash(n); };
+  function flash(n) {
+    const f = document.createElement("div");
+    f.className = "pflash " + (n < 0 ? "l" : "r");
+    f.innerHTML = ic(n < 0 ? "rew10" : "fwd10") + "<small>" + (n < 0 ? "-" : "+") + Math.abs(n) + "s</small>";
+    $("pStage").appendChild(f);
+    setTimeout(() => f.remove(), 650);
+  }
+  $("pPlay").onclick = togglePlay;
+  $("pBack10").onclick = () => seekBy(-10);
+  $("pFwd10").onclick = () => seekBy(10);
+  video.addEventListener("play", () => { setPlayIcon(); poke(); });
+  video.addEventListener("pause", () => { setPlayIcon(); showUi(true); });
+  video.addEventListener("waiting", () => { $("pSpin").hidden = false; });
+  ["playing", "canplay", "seeked", "emptied"].forEach((e) => video.addEventListener(e, () => { $("pSpin").hidden = true; }));
+  video.addEventListener("loadstart", () => { if (video.getAttribute("src") || hls) $("pSpin").hidden = false; });
+  // Tap the picture: show / hide the controls. Double tap on a side: 10 seconds back / forward.
+  let lastTap = 0, tapT = null;
+  $("pOv").addEventListener("click", (e) => {
+    if (e.target.closest("button, .pseek")) return;
+    const now = Date.now();
+    const r = $("pOv").getBoundingClientRect();
+    const side = e.clientX < r.left + r.width * 0.35 ? -10 : e.clientX > r.left + r.width * 0.65 ? 10 : 0;
+    if (now - lastTap < 300 && side) { clearTimeout(tapT); lastTap = 0; seekBy(side); return; }
+    lastTap = now;
+    clearTimeout(tapT);
+    tapT = setTimeout(() => { if (player.classList.contains("ui")) { if (!video.paused) player.classList.remove("ui"); } else poke(); }, side ? 260 : 0);
+  });
+  player.addEventListener("mousemove", () => { if (matchMedia("(hover: hover)").matches) poke(); });
+  // Seek bar
+  let scrub = false;
+  const frac = (x) => { const r = $("pSeek").getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / r.width)); };
+  function paintSeek(f) {
+    $("pDone").style.width = f * 100 + "%";
+    $("pThumb").style.left = f * 100 + "%";
+  }
+  function scrubTo(x, end) {
+    if (!isFinite(video.duration)) return;
+    const f = frac(x);
+    paintSeek(f);
+    const bub = $("pBub");
+    bub.hidden = end;
+    bub.textContent = fmt(f * video.duration);
+    bub.style.left = f * 100 + "%";
+    if (end) video.currentTime = f * video.duration;
+  }
+  $("pSeek").addEventListener("pointerdown", (e) => { if (playing && playing.live) return; scrub = true; player.classList.add("scrub"); $("pSeek").setPointerCapture(e.pointerId); scrubTo(e.clientX, false); showUi(true); });
+  $("pSeek").addEventListener("pointermove", (e) => { if (scrub) scrubTo(e.clientX, false); });
+  const endScrub = (e) => { if (!scrub) return; scrub = false; player.classList.remove("scrub"); scrubTo(e.clientX, true); poke(); };
+  $("pSeek").addEventListener("pointerup", endScrub);
+  $("pSeek").addEventListener("pointercancel", endScrub);
+  $("pSeek").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { seekBy(-10); e.preventDefault(); } if (e.key === "ArrowRight") { seekBy(10); e.preventDefault(); } });
+  function tick() {
+    const d = video.duration;
+    if (!scrub && isFinite(d) && d > 0) {
+      paintSeek(video.currentTime / d);
+      try { if (video.buffered.length) $("pBuf").style.width = (video.buffered.end(video.buffered.length - 1) / d) * 100 + "%"; } catch (e) { /* ignore */ }
+    }
+    $("pCur").textContent = fmt(video.currentTime);
+    $("pDur").textContent = isFinite(d) && d > 0 ? " / " + fmt(d) : "";
+    $("pSeek").setAttribute("aria-valuenow", Math.floor(video.currentTime));
+  }
+  video.addEventListener("timeupdate", tick);
+  video.addEventListener("durationchange", tick);
+  video.addEventListener("progress", tick);
+  // Full screen (landscape on phones when the browser allows it)
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  $("pFull").onclick = () => {
+    if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const go = player.requestFullscreen || player.webkitRequestFullscreen;
+    if (go) Promise.resolve(go.call(player)).then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) { /* ignore */ } }).catch(() => {});
+    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+  };
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => {
+    $("pFull").innerHTML = ic(fsEl() ? "fullx" : "full");
+    player.classList.toggle("fs", !!fsEl());
+  }));
+  // Keyboard: space / K play, arrows seek, F full screen, M mute
+  document.addEventListener("keydown", (e) => {
+    if (player.hidden || player.querySelector(".ppanel") || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) return;
+    const k = e.key;
+    if ((k === " " && !(e.target && e.target.closest && e.target.closest("button"))) || k === "k" || k === "MediaPlayPause") { togglePlay(); e.preventDefault(); }
+    else if (k === "ArrowLeft" && e.target === document.body) { seekBy(-10); e.preventDefault(); }
+    else if (k === "ArrowRight" && e.target === document.body) { seekBy(10); e.preventDefault(); }
+    else if (k === "f") $("pFull").click();
+    else if (k === "m") { video.muted = !video.muted; }
+    else poke();
+  });
+  function nextEp() {
+    if (!playing || playing.live || !current || !current.seasons || !current.seasons.length) return null;
+    const s = current.seasons.find((x) => x.se === playing.se);
+    const i = s ? s.eps.indexOf(playing.ep) : -1;
+    if (s && i >= 0 && i + 1 < s.eps.length) return { se: s.se, ep: s.eps[i + 1] };
+    const ns = current.seasons.find((x) => x.se > playing.se);
+    return ns ? { se: ns.se, ep: ns.eps[0] } : null;
+  }
+  $("pNext").onclick = () => { const n = nextEp(); if (n) { current.se = n.se; current.ep = n.ep; play(n.se, n.ep); } };
 
   pQuality.onchange = () => { if (playing) load(playing.options[Number(pQuality.value)], video.currentTime, 0); };
   let lastSave = 0;
   video.addEventListener("timeupdate", () => {
-    if (!playing || playing.live || Date.now() - lastSave < 5000) return;
+    if (!playing || playing.live || playing.trailer || Date.now() - lastSave < 5000) return;
     lastSave = Date.now();
     const pos = store.get("cd_pos", {});
     pos[playing.key] = video.duration && video.currentTime > video.duration - 60 ? 0 : Math.floor(video.currentTime);
@@ -1313,14 +1496,9 @@
   });
   // Next episode when one ends.
   video.addEventListener("ended", () => {
-    if (!playing || playing.live || !current || !current.seasons.length || store.get("cd_settings", {}).autoNext === false) return;
-    const s = current.seasons.find((x) => x.se === playing.se);
-    const i = s ? s.eps.indexOf(playing.ep) : -1;
-    if (s && i >= 0 && i + 1 < s.eps.length) { current.ep = s.eps[i + 1]; play(s.se, current.ep); }
-    else {
-      const ns = current.seasons.find((x) => x.se > playing.se);
-      if (ns) { current.se = ns.se; current.ep = ns.eps[0]; play(ns.se, ns.eps[0]); }
-    }
+    if (!playing || playing.live || playing.trailer || store.get("cd_settings", {}).autoNext === false) return;
+    const n = nextEp();
+    if (n) { current.se = n.se; current.ep = n.ep; play(n.se, n.ep); }
   });
 
   // ---------- downloads ----------
@@ -1352,6 +1530,9 @@
   function openPlayer(title) {
     pTitle.textContent = title;
     player.hidden = false;
+    player.querySelectorAll(".ppanel").forEach((x) => x.remove());
+    paintSeek(0); $("pBuf").style.width = "0"; $("pCur").textContent = "0:00"; $("pDur").textContent = "";
+    setPlayIcon(); showUi(true);
     document.body.style.overflow = "hidden";
     setTimeout(() => video.focus(), 50);
   }
@@ -1360,7 +1541,9 @@
     if (hls) { hls.destroy(); hls = null; }
     video.pause(); video.removeAttribute("src"); video.load();
     if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
-    player.querySelectorAll(".sheet").forEach((x) => x.remove());
+    player.querySelectorAll(".sheet, .ppanel").forEach((x) => x.remove());
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    $("pSpin").hidden = true;
     player.hidden = true;
     document.body.style.overflow = "";
     if (current && document.getElementById("playBtn")) renderDetail();
@@ -1412,9 +1595,9 @@
 
   // ---------- TV remote / keyboard: arrow keys move between items ----------
   function focusables() {
-    const sheet = document.querySelector(".sheet");
+    const sheet = document.querySelector(".sheet") || player.querySelector(".ppanel");
     const root = sheet || (player.hidden ? document : player);
-    return [...root.querySelectorAll("[data-f], .tabs a, .bnav a, .brand, .mebtn, #q, .pbtn, .pact, video")]
+    return [...root.querySelectorAll("[data-f], .tabs a, .bnav a, .brand, .mebtn, #q, .pbtn, .rbtn, .pplay, .pcard, .pseek")]
       .filter((el) => el.offsetParent !== null || el === video);
   }
   function move(dir) {
